@@ -4,7 +4,7 @@ Social and loop ads show the app inside a drawn phone. Store previews never do.
 
 ## The body
 
-The template draws the body from `CONFIG.device` and `CONFIG.screenAspect`:
+`compositions/product.html` draws one plain phone body in CSS around the real screen: a dark bezel, a punch-hole camera, two side buttons. It is deliberately generic, so no viewer reads it as a claim about a specific handset. Adjust it to the platform being filmed:
 
 | Part | Android | iPhone |
 |---|---|---|
@@ -13,13 +13,21 @@ The template draws the body from `CONFIG.device` and `CONFIG.screenAspect`:
 | Camera | Punch hole, centered, near the top | Dynamic Island pill, centered, near the top |
 | Side buttons | Power and volume on the right | Action button and volume on the left, side button on the right |
 
-Set `screenAspect` from the real captures: width divided by height of the PNG that `capture.py android-shot` saved (it prints both). Never stretch a capture to fit a frame of another aspect.
+Set the screen's shape from the real captures: `SCREEN.h = 420 * captureHeight / captureWidth` at the top of `product.html` (`capture.py android-shot` prints both). Never stretch a capture to fit a frame of another shape.
+
+The `frame` variable decides whether the body is drawn at all. `studio.py` passes `phone` for social and web formats and `none` for App Store formats, where the footage fills the frame.
+
+Not a phone app:
+
+- **Web or desktop product**: never a phone around a desktop screen. Replace the body with a plain window (a thin border, a title bar with no fake browser chrome the product does not have) or run the capture full width in the landscape layout.
+- **Tablet**: widen `SCREEN` to the capture's shape and thin the bezel.
+- **Watch, TV, car**: draw the plainest possible bezel for that shape, or none.
 
 ## Screens at real size
 
 - Use real captures at full resolution. A 1080x2400 capture shown in a 480 px wide device is sharp; a rebuilt screen at the wrong dp is not.
-- When a screen must be rebuilt in HTML (for example, a state that is hard to reach on a device), rebuild it at the app's real dp with its own tokens, then compare it side by side with a real capture before using it.
-- Real captures already include the status bar and navigation or gesture bar. Leave `drawSystemBars: false`. Turn it on only for rebuilt screens.
+- A state that is hard to reach on a device is captured anyway (seed the demo account, ask the user for a recording), not rebuilt in HTML. A rebuilt screen is a mockup, and a mockup cannot go in a store preview or stand in for the app in an ad.
+- Real captures already include the status bar and navigation or gesture bar. Do not draw another set over them.
 - Clean the status bar before capturing when you can: full battery and signal, no notifications. On Android, demo mode does this (`adb shell settings put global sysui_demo_allowed 1`, then the `com.android.systemui.demo` broadcasts).
 
 ## Keyboards and other system UI

@@ -1,6 +1,6 @@
 # Claims ledger
 
-Every line of text that appears on screen, including headlines, captions, and the end card, goes into `claims.json`. `scripts/check_specs.py --claims claims.json` reads it and fails the video when a claim that needs a source has none.
+Every line of text that appears on screen, including headlines, captions, the end card, store art, and the words inside a designed scene, goes into the video's `claims.json`. `studio.py verify` passes it to `check_specs.py`, which fails the video when a claim that needs a source has none.
 
 ## Format
 
@@ -28,7 +28,9 @@ Every line of text that appears on screen, including headlines, captions, and th
 - A number ("2 hours saved", "10,000 users") needs a measured source the user can show. If the user has none, offer wording without the number.
 - Ratings, reviews, and download counts must be current and come from the store page or the user. Never round up, never invent.
 - `copy` and `cta` lines may have no source, but they must not carry an unsourced claim inside them.
-- Google Play videos: keep ranking, price, and promotional words out of every line, and use no CTA. `check_specs.py --profile play` scans the ledger for them.
+- Google Play videos and feature graphics: keep ranking, price, and promotional words out of every line, and use no call to action. `check_specs.py --platform play-video` scans the ledger for them.
+- Designed scenes get no pass: a line on a type card or a number card is a claim like any other. Add `"scene": "designed"` to its entry so a reviewer can see which lines never sat on a real screen.
+- Text that is part of a real capture (the app's own labels) is not listed. Text you redrew larger is: it now reads as a caption.
 
 ## Refusing a claim
 

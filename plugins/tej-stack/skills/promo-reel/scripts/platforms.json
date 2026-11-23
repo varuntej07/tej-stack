@@ -1,0 +1,109 @@
+{
+  "researched": "2026-11-22",
+  "about": "One table read by studio.py and check_specs.py. 'official' rows come from the platform's own help pages (see references/platforms.md and references/store-rules.md). 'third-party' rows come from agency guides that disagree with each other, so their limits only ever WARN. Re-check a row before a paid campaign and update the date.",
+  "formats": {
+    "vertical":        { "size": [1080, 1920], "layout": "portrait" },
+    "feed":            { "size": [1080, 1350], "layout": "tall" },
+    "square":          { "size": [1080, 1080], "layout": "square" },
+    "landscape":       { "size": [1920, 1080], "layout": "landscape" },
+    "appstore-iphone": { "size": [886, 1920],  "layout": "portrait",  "fps": 30, "encode": "appstore", "frame": "none" },
+    "appstore-ipad":   { "size": [1200, 1600], "layout": "tall",      "fps": 30, "encode": "appstore", "frame": "none" },
+    "appstore-mac":    { "size": [1920, 1080], "layout": "landscape", "fps": 30, "encode": "appstore", "frame": "none" },
+    "feature-graphic": { "size": [1024, 500],  "layout": "banner", "kind": "still" }
+  },
+  "safe_areas": {
+    "about": "Pixels reserved on each edge for the app's own UI. 'vertical' is the area TikTok, Reels and Shorts all leave clear, the same one `hyperframes check` enforces (outside_safe_zone). The others are title-safe margins.",
+    "vertical":        { "top": 288, "bottom": 672, "left": 120, "right": 192 },
+    "feed":            { "top": 68,  "bottom": 68,  "left": 54,  "right": 54 },
+    "square":          { "top": 54,  "bottom": 54,  "left": 54,  "right": 54 },
+    "landscape":       { "top": 54,  "bottom": 54,  "left": 96,  "right": 96 },
+    "appstore-iphone": { "top": 96,  "bottom": 96,  "left": 44,  "right": 44 },
+    "appstore-ipad":   { "top": 80,  "bottom": 80,  "left": 60,  "right": 60 },
+    "appstore-mac":    { "top": 54,  "bottom": 54,  "left": 96,  "right": 96 },
+    "feature-graphic": { "top": 60,  "bottom": 60,  "left": 60,  "right": 60 }
+  },
+  "platforms": {
+    "tiktok": {
+      "label": "TikTok in-feed", "format": "vertical", "mode": "social", "hf_safe_zone": "tiktok",
+      "best_s": [9, 30], "max_mb": 500, "confidence": "third-party",
+      "notes": ["Frame 0 is the thumbnail and the hook.", "Value in the first 3 s, hook inside the first 6 s."]
+    },
+    "reels": {
+      "label": "Instagram and Facebook Reels", "format": "vertical", "mode": "social", "hf_safe_zone": "reels",
+      "best_s": [7, 30], "confidence": "third-party",
+      "notes": ["The feed preview crops Reels to 4:5: keep the hook readable in the centre 1080x1350."]
+    },
+    "shorts": {
+      "label": "YouTube Shorts", "format": "vertical", "mode": "social", "hf_safe_zone": "shorts",
+      "hard_s": [1, 180], "best_s": [15, 35], "confidence": "official",
+      "notes": ["Over 3 minutes it is no longer a Short."]
+    },
+    "stories": {
+      "label": "Instagram and Facebook Stories", "format": "vertical", "mode": "social",
+      "best_s": [5, 15], "confidence": "third-party",
+      "notes": ["Stories cut into segments; keep one idea per 15 s."]
+    },
+    "feed": {
+      "label": "Instagram and Facebook feed (4:5)", "format": "feed", "mode": "social",
+      "best_s": [6, 30], "confidence": "third-party",
+      "notes": ["Meta's current guidance prefers 4:5 in feed (1440x1800 master). 1080x1350 is the same shape."]
+    },
+    "square": {
+      "label": "Square feed post (Instagram, Facebook, LinkedIn, X)", "format": "square", "mode": "social",
+      "best_s": [6, 30], "confidence": "third-party", "notes": []
+    },
+    "x": {
+      "label": "X (Twitter) post or ad", "format": "landscape", "mode": "social",
+      "best_s": [6, 45], "soft_max_s": 140, "confidence": "third-party",
+      "notes": ["Accounts without Premium are capped near 2 min 20 s.", "Autoplays muted in the timeline."]
+    },
+    "linkedin": {
+      "label": "LinkedIn post or ad", "format": "landscape", "mode": "social",
+      "best_s": [15, 45], "confidence": "third-party",
+      "notes": ["Autoplays muted; a business claim needs its source in the claims ledger."]
+    },
+    "youtube": {
+      "label": "YouTube video or in-stream ad", "format": "landscape", "mode": "social",
+      "best_s": [15, 60], "confidence": "third-party",
+      "notes": ["Skippable in-stream ads can be skipped after 5 s: land the promise before then."]
+    },
+    "producthunt": {
+      "label": "Product Hunt gallery", "format": "landscape", "mode": "social",
+      "best_s": [20, 60], "confidence": "third-party",
+      "notes": ["The gallery takes a video link, not a file. Confirm the accepted hosts on the launch form."]
+    },
+    "web-loop": {
+      "label": "Landing page hero loop", "format": "landscape", "mode": "loop",
+      "best_s": [4, 12], "audio": "none", "confidence": "house",
+      "notes": ["Seamless: every tween ends where it started. Check with seamcheck.py.", "Ship muted with playsinline and a poster frame."]
+    },
+    "play-video": {
+      "label": "Google Play preview video (YouTube URL)", "format": "landscape", "mode": "play",
+      "best_s": [15, 30], "confidence": "official",
+      "notes": ["Only the first 30 s autoplay, muted."]
+    },
+    "play-feature-graphic": {
+      "label": "Google Play feature graphic", "format": "feature-graphic", "mode": "play", "max_mb": 15,
+      "confidence": "official", "notes": ["JPEG or 24-bit PNG, no alpha, exactly 1024x500."]
+    },
+    "appstore-iphone": {
+      "label": "App Store app preview, iPhone", "format": "appstore-iphone", "mode": "appstore",
+      "hard_s": [15, 30], "max_mb": 500, "fps_max": 30, "audio": "required", "confidence": "official", "notes": []
+    },
+    "appstore-ipad": {
+      "label": "App Store app preview, iPad", "format": "appstore-ipad", "mode": "appstore",
+      "hard_s": [15, 30], "max_mb": 500, "fps_max": 30, "audio": "required", "confidence": "official", "notes": []
+    },
+    "appstore-mac": {
+      "label": "App Store app preview, Mac", "format": "appstore-mac", "mode": "appstore",
+      "hard_s": [15, 30], "max_mb": 500, "fps_max": 30, "audio": "required", "confidence": "official", "notes": []
+    }
+  },
+  "aliases": {
+    "instagram": "reels", "ig": "reels", "facebook": "feed", "meta": "reels", "twitter": "x", "yt": "youtube",
+    "youtube-shorts": "shorts", "play": "play-video", "google-play": "play-video", "playstore": "play-video",
+    "appstore": "appstore-iphone", "app-store": "appstore-iphone", "ios": "appstore-iphone",
+    "feature-graphic": "play-feature-graphic", "ph": "producthunt", "product-hunt": "producthunt",
+    "loop": "web-loop", "hero": "web-loop", "website": "web-loop", "story": "stories"
+  }
+}

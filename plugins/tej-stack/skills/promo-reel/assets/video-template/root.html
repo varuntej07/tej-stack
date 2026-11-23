@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+  The one root for every format. studio.py fills the double-brace tokens per format and writes the result as
+  index.html in .build/<slug>-<format>/. Never fork this file per format: the scenes re-lay
+  themselves out from the variables they are given (layout, w, h, safe margins, frame).
+  This file holds only the ground, the scene hosts and the music. Timing lives here: the root's
+  data-duration is the film's length and must match video.json "duration_s".
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width={{WIDTH}}, height={{HEIGHT}}" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Brand tokens. Replace every value with the app's own (read them from its theme files). */
+      :root {
+        --ground: #f4f6f8;
+        --ink: #14161a;
+        --ink-2: #454b55;
+        --accent: #2f6df6;
+        --accent-ink: #1d4fd0;
+        --haze-a: rgba(47, 109, 246, 0.2);
+        --haze-b: rgba(246, 160, 47, 0.12);
+        --font-head: "Outfit", sans-serif;
+        --font-body: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden; background: var(--ground); }
+      #root { width: 100%; height: 100%; position: relative; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12.5" data-fps="{{FPS}}"
+      data-width="{{WIDTH}}" data-height="{{HEIGHT}}">
+      <div id="ground" data-composition-id="ground" data-composition-src="compositions/ground.html"
+        data-start="0" data-duration="12.5" data-track-index="0" data-track-kind="graphics"
+        data-width="{{WIDTH}}" data-height="{{HEIGHT}}"></div>
+
+      <div id="product" data-composition-id="product" data-composition-src="compositions/product.html"
+        data-start="0" data-duration="9.5" data-track-index="1" data-track-kind="graphics"
+        data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-variable-values='{{VARS}}'></div>
+
+      <div id="copy" data-composition-id="copy" data-composition-src="compositions/copy.html"
+        data-start="0" data-duration="9.5" data-track-index="2" data-track-kind="graphics"
+        data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-variable-values='{{VARS}}'></div>
+
+      <div id="endcard" data-composition-id="endcard" data-composition-src="compositions/endcard.html"
+        data-start="9.55" data-duration="2.95" data-track-index="3" data-track-kind="graphics"
+        data-width="{{WIDTH}}" data-height="{{HEIGHT}}" data-variable-values='{{VARS}}'></div>
+
+      {{MUSIC}}
+    </div>
+    <script>
+      // the root only sequences the scenes; every scene owns its own motion
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: 12.5 }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+  Google Play feature graphic, 1024x500. Rules (references/store-rules.md): no device imagery, no
+  store badges, no "Best", "#1", "Top", "New", "Free"; not pure white, black or dark gray; key
+  content centred and about 60 px clear of every edge; the exact centre stays free of text because
+  Play puts a play button there when a preview video is attached.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width={{WIDTH}}, height={{HEIGHT}}" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #f4f6f8; --ink: #14161a; --ink-2: #454b55; --accent: #2f6df6; --accent-ink: #1d4fd0;
+        --haze-a: rgba(47, 109, 246, 0.22); --haze-b: rgba(246, 160, 47, 0.14);
+        --font-head: "Outfit", sans-serif; --font-body: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: {{WIDTH}}px; height: {{HEIGHT}}px; overflow: hidden; background: var(--ground); }
+      #root { width: 100%; height: 100%; position: relative; }
+      #fg { position: absolute; inset: 0; overflow: hidden; background: var(--ground); }
+      .haze { position: absolute; border-radius: 50%; filter: blur(80px); }
+      #fg-a { width: 520px; height: 520px; left: -160px; top: -220px; background: var(--haze-a); }
+      #fg-b { width: 460px; height: 460px; right: -140px; bottom: -220px; background: var(--haze-b); }
+      #fg-left { position: absolute; left: 72px; top: 60px; bottom: 60px; width: 380px; display: flex; flex-direction: column; justify-content: center; }
+      #fg-lock { display: flex; align-items: center; gap: 18px; }
+      #fg-icon { width: 76px; height: 76px; border-radius: 18px; object-fit: cover; box-shadow: 0 10px 26px rgba(20, 30, 60, 0.22); }
+      #fg-icon.ph { background: repeating-linear-gradient(135deg, #e4e9f1 0 12px, #d5dbe6 12px 24px); }
+      #fg-word { font-family: var(--font-head); font-weight: 600; font-size: 64px; letter-spacing: -0.04em; color: var(--ink); line-height: 1; }
+      #fg-right { position: absolute; right: 72px; top: 60px; bottom: 60px; width: 380px; display: flex; flex-direction: column; justify-content: center; }
+      #fg-line { font-family: var(--font-head); font-weight: 600; font-size: 44px; line-height: 1.08; letter-spacing: -0.03em; color: var(--ink); }
+      #fg-line em { font-style: normal; color: var(--accent-ink); }
+      #fg-sub { font-family: var(--font-body); font-size: 28px; line-height: 1.3; color: var(--ink-2); margin-top: 14px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="{{WIDTH}}" data-height="{{HEIGHT}}">
+      <div id="fg" class="clip" data-start="0" data-duration="1" data-track-index="0">
+        <div id="fg-a" class="haze"></div>
+        <div id="fg-b" class="haze"></div>
+        <div id="fg-left">
+          <div id="fg-lock">
+            <!-- the app's own icon: <img id="fg-icon" src="assets/app-icon.png" alt="" /> -->
+            <div id="fg-icon" class="ph" data-placeholder="shared/brand/app-icon.png"></div>
+            <div id="fg-word">AppName</div>
+          </div>
+        </div>
+        <div id="fg-right">
+          <div id="fg-line">The promise, <em>in five words.</em></div>
+          <div id="fg-sub">What the app does for you.</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#fg-a", { x: 0 }, { x: 0, duration: 1 }, 0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

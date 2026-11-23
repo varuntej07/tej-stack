@@ -7,9 +7,11 @@ Usage:
   python capture.py ios-shot shots/01-home.png [--udid booted]    xcrun simctl io <udid> screenshot (macOS)
   python capture.py ios-record rec/home.mov --seconds 20          xcrun simctl io <udid> recordVideo (macOS)
   python capture.py web-shot https://localhost:3000 shots/01.png --w 390 --h 844 --scale 3
-  python capture.py to-webm rec/home.mp4 rec/home.webm [--fps 30]  all-intra VP9 so the scene can seek it frame-exactly
-Why to-webm: the Chromium that Playwright ships cannot decode H.264, so device recordings must become VP9
-before a scene can show them. Every frame is a keyframe, so seeking is exact."""
+  python capture.py trim capture/flow.mp4 assets/screens/02-flow.mp4 --ss 3.2 --t 4 [--fps 30]   cut and resample a recording
+  python capture.py sheet capture/flow.mp4 sheet.jpg               timestamped contact sheet, to find where things happen
+Why trim: phone recordings are variable frame rate (often over 100 fps) and start with dead time. Scenes
+need constant frame rate H.264 cut to the moment that matters. Re-timing is an edit: log it in the video's README.
+Desktop apps: record the window with the OS recorder (Xbox Game Bar, QuickTime, OBS), then trim. See references/capture.md."""
 import argparse, os, shutil, subprocess, sys, time, signal
 
 def need(tool, hint):
@@ -18,6 +20,7 @@ def need(tool, hint):
     return path
 
 ADB_HINT = 'Install Android platform-tools (https://developer.android.com/tools/releases/platform-tools) and enable USB debugging.'
+FF_HINT = 'Install it (winget install Gyan.FFmpeg, brew install ffmpeg, or apt install ffmpeg).'
 XCRUN_HINT = 'iOS capture needs macOS with Xcode. For a physical iPhone, record with QuickTime Player (File > New Movie Recording, pick the iPhone).'
 
 def outdir(path):
@@ -86,12 +89,19 @@ def web_shot(a):
         pg.screenshot(path=a.out, full_page=a.full_page); b.close()
     print(f'SAVED {a.out} {a.w * a.scale}x{a.h * a.scale}' + (' (full page)' if a.full_page else ''))
 
-def to_webm(a):
-    need('ffmpeg', 'Install it (winget install Gyan.FFmpeg, brew install ffmpeg, or apt install ffmpeg).'); outdir(a.out)
-    cmd = ['ffmpeg', '-y', '-v', 'error', '-i', a.src, '-an', '-r', str(a.fps), '-c:v', 'libvpx-vp9', '-g', '1', '-crf', str(a.crf), '-b:v', '0',
-           '-row-mt', '1', '-deadline', 'good', '-cpu-used', '4', a.out]
-    if subprocess.run(cmd).returncode: sys.exit('ERROR: VP9 encode failed. Your ffmpeg build may lack libvpx-vp9.')
-    print(f'SAVED {a.out} (all-intra VP9, {a.fps} fps)')
+def trim(a):
+    need('ffmpeg', FF_HINT); outdir(a.out)
+    cmd = ['ffmpeg', '-y', '-v', 'error'] + (['-ss', str(a.ss)] if a.ss else []) + ['-i', a.src] + (['-t', str(a.t)] if a.t else []) + \
+          ['-an', '-vf', f'fps={a.fps}', '-c:v', 'libx264', '-crf', str(a.crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', a.out]
+    if subprocess.run(cmd).returncode: sys.exit('ERROR: ffmpeg could not cut the recording. If it says "moov atom not found", the recording was pulled before it finished.')
+    print(f'SAVED {a.out} ({a.fps} fps H.264' + (f', from {a.ss}s' if a.ss else '') + (f', {a.t}s long' if a.t else '') + ')')
+
+def sheet(a):
+    need('ffmpeg', FF_HINT); outdir(a.out)
+    vf = f"fps={a.per_second},scale=216:-1,drawtext=text='%{{pts\\:hms}}':x=4:y=4:fontsize=14:fontcolor=red:box=1:boxcolor=white@0.7,tile={a.cols}x{a.rows}"
+    if subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', a.src, '-vf', vf, '-frames:v', '1', a.out]).returncode:
+        sys.exit('ERROR: ffmpeg could not build the sheet (drawtext needs an ffmpeg build with libfreetype).')
+    print(f'SAVED {a.out} ({a.per_second} frames per second, {a.cols}x{a.rows})')
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 sp = ap.add_subparsers(dest='cmd', required=True)
@@ -107,6 +117,9 @@ s = sp.add_parser('web-shot'); s.add_argument('url'); s.add_argument('out')
 s.add_argument('--w', type=int, default=390); s.add_argument('--h', type=int, default=844); s.add_argument('--scale', type=int, default=3)
 s.add_argument('--mobile', action='store_true', help='emulate a touch phone'); s.add_argument('--full-page', action='store_true')
 s.add_argument('--wait', type=int, default=500, help='ms to wait after load'); s.set_defaults(fn=web_shot)
-s = sp.add_parser('to-webm'); s.add_argument('src'); s.add_argument('out'); s.add_argument('--fps', type=int, default=30)
-s.add_argument('--crf', type=int, default=20); s.set_defaults(fn=to_webm)
+s = sp.add_parser('trim'); s.add_argument('src'); s.add_argument('out'); s.add_argument('--ss', type=float, default=0, help='start, seconds')
+s.add_argument('--t', type=float, default=0, help='length, seconds (0 = to the end)'); s.add_argument('--fps', type=int, default=30)
+s.add_argument('--crf', type=int, default=14); s.set_defaults(fn=trim)
+s = sp.add_parser('sheet'); s.add_argument('src'); s.add_argument('out'); s.add_argument('--per-second', type=int, default=4)
+s.add_argument('--cols', type=int, default=8); s.add_argument('--rows', type=int, default=5); s.set_defaults(fn=sheet)
 a = ap.parse_args(); a.fn(a)

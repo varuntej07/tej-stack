@@ -1,6 +1,6 @@
 # Store video rules
 
-Fetched 2026-10-15. Store rules change; when a value matters for a submission, re-check the source page. `scripts/check_specs.py` encodes the hard limits below (`FAIL`), the recommendations (`WARN`), and prints the rest as `MANUAL` lines.
+Video rules fetched 2026-10-15, feature graphic rules 2026-11-21, from the official pages linked below. Store rules change; when a value matters for a submission, re-check the source page and update the date. `scripts/check_specs.py` encodes the hard limits below (`FAIL`), the recommendations (`WARN`), and prints the rest as `MANUAL` lines. Social platforms are in [platforms.md](platforms.md).
 
 ## Apple App Store: app previews
 
@@ -21,7 +21,7 @@ Sources:
 | Audio | A single score across the preview is suggested; UI sound effects are fine. |
 | Poster frame | Shown when autoplay is off. Defaults to 5 seconds in. Changing it on an approved preview needs a new version. |
 
-What this means for the template: `store` mode draws no device, ignores `zoom`, keeps headline plates small, and the screens must be real captures. A drawn phone with HTML-rebuilt screens is a `social` ad, not an App Store preview. Apple's capture guidance uses QuickTime with a connected device. Simulator recordings are common in practice, but Apple's wording says "captured on device", so prefer a real device for store previews.
+What this means for the studio: App Store formats get `frame: "none"`, so the template draws no device, never zooms, and shows each headline as one small caption plate over footage that fills the frame. The screens must be real captures and designed scenes stay out. A drawn phone around the screens is a social ad, not an App Store preview. Apple's capture guidance uses QuickTime with a connected device. Simulator recordings are common in practice, but Apple's wording says "captured on device", so prefer a real device for store previews.
 
 ### Technical specs
 
@@ -76,11 +76,17 @@ Source: https://support.google.com/googleplay/android-developer/answer/9866151
 - Do not show people interacting with the device, unless core usage is off-device.
 - Landscape or portrait are both supported. A portrait video must not have black bars at the sides.
 - Copy that gives context when muted is fine, but no ranking, testimonial, award, price, or promotional language. Play's examples: "Best", "#1", "Top", "New", "Discount", "Sale", "Million Downloads". Play's own "Best Of" awards are allowed.
-- No calls to action such as "Download now", "Install now", "Play now", or "Try now". Set the template's `end.cta` to `''` for Play.
+- No calls to action such as "Download now", "Install now", "Play now", or "Try now". `studio.py` passes an empty `cta` to every Play format, so the end card shows none.
 - Text must be legible on a phone and on screen long enough to read.
 
 "Free" is in Play's list for screenshots and the short description. `check_specs.py` flags it in the video too, because Play shows these assets side by side.
 
-## Social platforms
+## Google Play: feature graphic (1024 x 500)
 
-TikTok, Instagram Reels, and YouTube Shorts overlay their own UI. The kit keeps text and key UI out of the top 14% and the bottom 20% of a 9:16 frame. That is a working margin from the ad-kit spec, not a published platform number; check the current platform guides if an ad will run as paid placement.
+Sources: https://support.google.com/googleplay/android-developer/answer/9866151 and https://support.google.com/googleplay/android-developer/answer/1078870
+
+- JPEG or 24-bit PNG, no alpha, exactly 1024 x 500, up to 15 MB. `studio.py render` writes both a PNG and a JPEG.
+- Avoid device imagery, store badges, the words "Best", "#1", "Top", "New", "Free", and pure white, black or dark gray grounds (they blend into Play).
+- Keep the logo, name, slogan and key UI centred and away from the edges. Google shows cutoff zones on a sample image without pixel sizes, so keep about 60 px clear on every side.
+- With a preview video attached, the graphic becomes its cover and a play button sits in the centre. Keep the exact centre free of text.
+- The template is `stills/feature-graphic.html`: icon and name on the left, the promise on the right, nothing in the middle.

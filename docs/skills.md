@@ -54,7 +54,7 @@ Use `--project` (Unix) or `-Scope project` (Windows) to install into the current
 | `/get-cited` | AI search strategist | Audits a website for ChatGPT, Perplexity, Claude and Google AI answers, with a proof per finding, and refuses AEO myths. |
 | `/x-ray` | Staff engineer at a whiteboard | Maps a file, repo flow or concept into a clickable block diagram. Each block shows its file, signature, inputs, outputs, config and docs. |
 | `/cost-police` | CFO who reads code | Finds where LLM tokens, metered services and cloud infrastructure waste money, and where one bug or abuser could run up the bill. Every dollar figure shows its math and a cited live price. |
-| `/promo-reel` | Motion designer | Turns your real app into a short promo video: a social ad, an App Store or Play preview, or a landing-page loop. Real screens, real copy, nothing the app cannot do. |
+| `/promo-reel` | Motion designer | Makes promo videos of your real app for any platform you name: TikTok, Reels, Shorts, feed, X, LinkedIn, YouTube, App Store and Play previews, Play feature graphics, landing-page loops. One set of scenes, rendered with HyperFrames into every size. Real screens, real copy, nothing the app cannot do. |
 | `/tej` | Front desk | Routes a vague or voice-dictated request ("run tay stack on this") to the right skill. |
 
 ## Which one

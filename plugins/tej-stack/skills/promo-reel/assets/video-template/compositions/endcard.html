@@ -1,0 +1,67 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #ec-layout { position: absolute; inset: 0; }
+    #ec-box { position: absolute; }
+    #ec-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    #ec-lock, #ec-line, #ec-cta { max-width: 100%; }
+    #ec-cta { text-wrap: balance; line-height: 1.3; }
+    #ec-lock { display: flex; align-items: center; gap: 36px; }
+    #ec-icon { width: 168px; height: 168px; border-radius: 40px; box-shadow: 0 24px 60px rgba(20, 30, 60, 0.25); object-fit: cover; }
+    /* stand-in for the real icon file; remove it once shared/brand/app-icon.png exists */
+    #ec-icon.ph { background: repeating-linear-gradient(135deg, #e4e9f1 0 16px, #d5dbe6 16px 32px); }
+    #ec-word { font-family: var(--font-head, sans-serif); font-weight: 600; font-size: 150px; letter-spacing: -0.04em; color: var(--ink, #14161a); line-height: 1; }
+    #ec-line { font-family: var(--font-body, sans-serif); font-size: 44px; line-height: 1.3; color: var(--ink-2, #454b55); margin-top: 40px; letter-spacing: -0.01em; text-wrap: balance; }
+    #ec-line b { font-weight: 400; color: var(--accent-ink, #1d4fd0); }
+    #ec-cta { font-family: var(--font-body, sans-serif); font-weight: 600; font-size: 36px; color: var(--ink, #14161a); margin-top: 30px; }
+    #ec-cta:empty { display: none; }
+    #ec-layout.narrow #ec-lock { gap: 26px; }
+    #ec-layout.narrow #ec-icon { width: 132px; height: 132px; border-radius: 32px; }
+    #ec-layout.narrow #ec-word { font-size: 112px; }
+    #ec-layout.narrow #ec-line { font-size: 40px; }
+  </style>
+  <div id="root" data-composition-id="endcard"
+    data-composition-variables='[
+      {"id":"layout","type":"enum","label":"Layout","default":"landscape","options":[{"value":"portrait","label":"9:16"},{"value":"tall","label":"4:5"},{"value":"square","label":"1:1"},{"value":"landscape","label":"16:9"}]},
+      {"id":"frame","type":"enum","label":"Device frame","default":"phone","options":[{"value":"phone","label":"Phone"},{"value":"none","label":"None (store preview)"}]},
+      {"id":"cta","type":"string","label":"Call to action (empty for Google Play)","default":"yourapp.com"},
+      {"id":"w","type":"number","label":"Width","default":1920},{"id":"h","type":"number","label":"Height","default":1080},
+      {"id":"safeTop","type":"number","label":"Safe top","default":54},{"id":"safeBottom","type":"number","label":"Safe bottom","default":54},
+      {"id":"safeLeft","type":"number","label":"Safe left","default":96},{"id":"safeRight","type":"number","label":"Safe right","default":96}
+    ]'>
+    <div id="ec-layout">
+      <div id="ec-box">
+        <div id="ec-wrap" class="clip" data-start="0" data-duration="2.95" data-track-index="0">
+          <div id="ec-lock">
+            <!-- the app's own icon file, never redrawn: <img id="ec-icon" src="assets/app-icon.png" alt="" />
+                 If the app has no icon file yet, delete this element and let the name stand alone. -->
+            <div id="ec-icon" class="ph" data-placeholder="shared/brand/app-icon.png"></div>
+            <div id="ec-word">AppName</div>
+          </div>
+          <div id="ec-line">The one-line promise, <b>in the app's own words.</b></div>
+          <div id="ec-cta" data-var-text="cta"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const v = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+    const F = { layout: v.layout || "landscape", w: +v.w || 1920, h: +v.h || 1080,
+      st: +v.safeTop || 0, sb: +v.safeBottom || 0, sl: +v.safeLeft || 0, sr: +v.safeRight || 0 };
+    const safe = { x: F.sl, y: F.st, w: F.w - F.sl - F.sr, h: F.h - F.st - F.sb };
+    if (safe.w < 1000) document.getElementById("ec-layout").classList.add("narrow");
+    Object.assign(document.getElementById("ec-box").style,
+      { left: safe.x + "px", top: safe.y + "px", width: safe.w + "px", height: safe.h + "px" });
+    document.getElementById("ec-cta").textContent = v.cta == null ? "" : String(v.cta);
+
+    const tl = gsap.timeline({ paused: true });
+    // the mark is performed, not faded in: the icon lands, the wordmark wipes in beside it, then
+    // everything holds still for at least 2 s
+    tl.fromTo("#ec-icon", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "expo.out" }, 0);
+    tl.fromTo("#ec-word", { clipPath: "inset(0 100% 0 0)", x: -20 }, { clipPath: "inset(0 0% 0 0)", x: 0, duration: 0.45, ease: "power3.out" }, 0.18);
+    tl.fromTo("#ec-line", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.4);
+    tl.fromTo("#ec-cta", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.55);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["endcard"] = tl;
+  </script>
+</template>

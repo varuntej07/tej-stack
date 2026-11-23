@@ -1,0 +1,8 @@
+{
+  "claims": [
+    { "text": "The hook, shown.", "kind": "copy", "source": "" },
+    { "text": "One benefit, working.", "kind": "feature", "source": "" },
+    { "text": "Then the payoff.", "kind": "copy", "source": "" },
+    { "text": "The one-line promise, in the app's own words.", "kind": "copy", "source": "" }
+  ]
+}

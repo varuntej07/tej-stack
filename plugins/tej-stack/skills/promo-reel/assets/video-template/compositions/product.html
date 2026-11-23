@@ -1,0 +1,165 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #pr-layout { position: absolute; inset: 0; }
+    /* the clip box: the whole frame in side-by-side layouts; in stacked layouts it starts under the
+       headline with a soft top edge, so a zoomed device slides under the copy instead of into it */
+    #pr-clip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    #pr-clip.soft {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 48px);
+    }
+    #pr-fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+    #pr-cam { position: absolute; left: 0; top: 0; }
+    #pr-body {
+      position: absolute; inset: 0; border-radius: 66px; background: #1c1d1f;
+      box-shadow: 0 0 0 2px #3a3c40 inset, 0 40px 90px rgba(20, 30, 60, 0.22), 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .pr-btn { position: absolute; right: -5px; width: 5px; border-radius: 0 3px 3px 0; background: #2a2c2f; }
+    #pr-btn1 { top: 230px; height: 90px; }
+    #pr-btn2 { top: 350px; height: 56px; }
+    #pr-screen { position: absolute; left: 12px; top: 12px; border-radius: 55px; overflow: hidden; background: #fff; }
+    #pr-punch {
+      position: absolute; left: 50%; top: 13px; width: 13px; height: 13px; margin-left: -6.5px;
+      border-radius: 50%; background: #0b0b0c; box-shadow: 0 0 0 2px #1a1a1c; z-index: 5;
+    }
+    .shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    /* a labelled stand-in for a capture that does not exist yet; `studio.py verify` refuses to
+       deliver while any element still carries data-placeholder */
+    .ph {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      background: repeating-linear-gradient(135deg, #eef1f6 0 22px, #e4e9f1 22px 44px);
+      font-family: var(--font-mono, monospace); color: #454b55; text-align: center;
+    }
+    .ph b { font-size: 30px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .ph span { font-size: 28px; }
+    /* frame=none (store previews): footage fills the frame, no device is drawn */
+    #pr-layout.bare #pr-body { background: none; box-shadow: none; border-radius: 0; }
+    #pr-layout.bare .pr-btn, #pr-layout.bare #pr-punch { display: none; }
+    #pr-layout.bare #pr-screen { left: 0; top: 0; border-radius: 0; }
+  </style>
+  <div id="root" data-composition-id="product"
+    data-composition-variables='[
+      {"id":"layout","type":"enum","label":"Layout","default":"landscape","options":[{"value":"portrait","label":"9:16"},{"value":"tall","label":"4:5"},{"value":"square","label":"1:1"},{"value":"landscape","label":"16:9"}]},
+      {"id":"frame","type":"enum","label":"Device frame","default":"phone","options":[{"value":"phone","label":"Phone"},{"value":"none","label":"None (store preview)"}]},
+      {"id":"w","type":"number","label":"Width","default":1920},{"id":"h","type":"number","label":"Height","default":1080},
+      {"id":"safeTop","type":"number","label":"Safe top","default":54},{"id":"safeBottom","type":"number","label":"Safe bottom","default":54},
+      {"id":"safeLeft","type":"number","label":"Safe left","default":96},{"id":"safeRight","type":"number","label":"Safe right","default":96}
+    ]'>
+    <div id="pr-layout">
+      <div id="pr-clip" data-layout-allow-overflow>
+        <div id="pr-fit" data-layout-allow-overflow>
+          <div id="pr-cam" data-layout-allow-overflow>
+            <div id="pr-body" data-layout-allow-overflow>
+              <div id="pr-btn1" class="pr-btn"></div>
+              <div id="pr-btn2" class="pr-btn"></div>
+              <div id="pr-screen">
+                <!-- One clip per real screen, in film order, windows never overlapping.
+                     Swap each placeholder for the prepared capture:
+                       <img   id="pr-s1" class="clip shot" src="assets/screens/01-home.png" alt="" data-start="0" data-duration="3.3" data-track-index="0" />
+                       <video id="pr-s2" class="clip shot" src="assets/screens/02-flow.mp4" muted playsinline data-start="3.35" data-duration="3.25" data-media-start="0" data-track-index="0"></video> -->
+                <div id="pr-s1" class="clip shot ph" data-layout-allow-safe-zone data-placeholder="capture/01-hook.png"
+                  data-start="0" data-duration="3.3" data-track-index="0"><b>Capture</b><span>01-hook.png</span></div>
+                <div id="pr-s2" class="clip shot ph" data-layout-allow-safe-zone data-placeholder="capture/02-benefit.mp4"
+                  data-start="3.35" data-duration="3.25" data-track-index="0"><b>Capture</b><span>02-benefit.mp4</span></div>
+                <div id="pr-s3" class="clip shot ph" data-layout-allow-safe-zone data-placeholder="capture/03-payoff.png"
+                  data-start="6.65" data-duration="2.85" data-track-index="0"><b>Capture</b><span>03-payoff.png</span></div>
+                <div id="pr-punch"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const v = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+    const F = { layout: v.layout || "landscape", frame: v.frame || "phone", w: +v.w || 1920, h: +v.h || 1080,
+      st: +v.safeTop || 0, sb: +v.safeBottom || 0, sl: +v.safeLeft || 0, sr: +v.safeRight || 0 };
+
+    // The real screen, in device px. Keep 420 wide; set h = 420 * captureHeight / captureWidth so a
+    // capture is never stretched (a 1080x2400 capture gives 933).
+    const SCREEN = { w: 420, h: 935 };
+    // Shared with copy.html: the share of the safe area the headline takes. Change both together.
+    const COPY = { portrait: 0.34, tall: 0.3, side: 0.5 };
+
+    const bare = F.frame === "none";
+    const stacked = F.layout === "portrait" || F.layout === "tall";
+    const bezel = bare ? 0 : 12;
+    const BODY = { w: SCREEN.w + bezel * 2, h: SCREEN.h + bezel * 2 };
+    const safe = { x: F.sl, y: F.st, w: F.w - F.sl - F.sr, h: F.h - F.st - F.sb };
+
+    // where the device sits (clip box, scale, top-left inside the clip) and where a punch-in parks
+    // the thing the headline is talking about (focusY, in clip coordinates)
+    let clip = { x: 0, y: 0, w: F.w, h: F.h }, fit, left, top, focusY;
+    if (bare) {
+      fit = Math.max(F.w / BODY.w, F.h / BODY.h);
+      left = (F.w - BODY.w * fit) / 2; top = 0; focusY = F.h / 2;
+    } else if (stacked) {
+      const copyH = Math.round(safe.h * COPY[F.layout]);
+      clip = { x: 0, y: safe.y + copyH, w: F.w, h: F.h - safe.y - copyH };
+      fit = (F.w * 0.62) / BODY.w;                    // 62% of the frame width; it runs off the bottom on purpose
+      left = (F.w - BODY.w * fit) / 2; top = 30;
+      focusY = (safe.h - copyH) / 2;                  // centre of the part of the clip the platform leaves clear
+    } else {
+      const copyW = Math.round(safe.w * COPY.side);
+      const zone = { x: safe.x + copyW, w: safe.w - copyW };
+      fit = Math.min(safe.h / BODY.h, zone.w / BODY.w);
+      left = zone.x + (zone.w - BODY.w * fit) / 2; top = safe.y + (safe.h - BODY.h * fit) / 2;
+      focusY = F.h / 2;
+    }
+    const px = (n) => Math.round(n) + "px";
+    const $ = (id) => document.getElementById(id);
+    if (bare) $("pr-layout").classList.add("bare");
+    if (stacked && !bare) $("pr-clip").classList.add("soft");
+    Object.assign($("pr-clip").style, { left: px(clip.x), top: px(clip.y), width: px(clip.w), height: px(clip.h) });
+    Object.assign($("pr-fit").style, { left: px(left), top: px(top), width: px(BODY.w), height: px(BODY.h), transform: `scale(${fit})` });
+    Object.assign($("pr-cam").style, { width: px(BODY.w), height: px(BODY.h) });
+    Object.assign($("pr-screen").style, { width: px(SCREEN.w), height: px(SCREEN.h) });
+
+    const tl = gsap.timeline({ paused: true });
+    const cam = "#pr-cam";
+    // shot(o, s): punch in by s around the point o% down the device and park that point at focusY.
+    // Store previews (frame=none) never zoom: Apple asks for the native UI, not a magnified one.
+    // Side-by-side square frames have no room beside the headline, so the device grows away from it.
+    const OX = F.layout === "square" && !bare ? "0%" : "50%";
+    const rest = (o) => ({ scale: 1, x: 0, y: 0, transformOrigin: `${OX} ${o}%` });
+    const shot = (o, s) => {
+      if (bare) return rest(o);
+      const sv = stacked ? 1 + (s - 1) * 0.55 : s;      // stacked devices are already large
+      const p = top + (o / 100) * BODY.h * fit;
+      return { scale: sv, x: 0, y: (focusY - p) / fit, transformOrigin: `${OX} ${o}%` };
+    };
+    const move = (t, from, to, d = 0.55) =>
+      tl.fromTo(cam, from, { ...to, duration: d, ease: "power3.inOut", immediateRender: false }, t);
+    // a screen leaves in 150 ms, the frame stays empty for 50 ms, then the next one arrives
+    const screenIn = (sel, t) =>
+      tl.fromTo(sel, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", immediateRender: false }, t);
+    const screenOut = (sel, t) =>
+      tl.fromTo(sel, { opacity: 1 }, { opacity: 0, duration: 0.15, ease: "power1.in", immediateRender: false }, t);
+
+    // entrance: the device is already there on frame 0 (the thumbnail), it only settles
+    tl.fromTo(cam, { y: 36 }, { y: 0, duration: 0.45, ease: "power3.out" }, 0);
+
+    // beat 1 (0 to 3.3): the hook. Punch into the thing the headline names and hold it about 2 s.
+    move(0.7, rest(40), shot(40, 1.5));
+    move(2.6, shot(40, 1.5), rest(40), 0.45);
+    screenOut("#pr-s1", 3.15);
+
+    // beat 2 (3.35 to 6.6): one benefit, shown working
+    screenIn("#pr-s2", 3.35);
+    move(3.9, rest(62), shot(62, 1.6));
+    move(5.9, shot(62, 1.6), rest(62), 0.45);
+    screenOut("#pr-s2", 6.45);
+
+    // beat 3 (6.65 to 9.5): the payoff
+    screenIn("#pr-s3", 6.65);
+    move(7.2, rest(48), shot(48, 1.55));
+
+    // exit to the end card
+    tl.fromTo(cam, { opacity: 1 }, { opacity: 0, duration: 0.15, ease: "power1.in", immediateRender: false }, 9.3);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["product"] = tl;
+  </script>
+</template>

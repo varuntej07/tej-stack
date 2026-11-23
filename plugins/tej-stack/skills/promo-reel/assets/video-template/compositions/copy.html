@@ -1,0 +1,98 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #cp-layout { position: absolute; inset: 0; }
+    #cp-box { position: absolute; }
+    .beat { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+    .kick { font-family: var(--font-mono, monospace); font-weight: 500; font-size: 28px; letter-spacing: 0.12em; color: var(--accent-ink, #1d4fd0); text-transform: uppercase; margin-bottom: 24px; display: flex; align-items: center; gap: 14px; }
+    .kick i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent, #2f6df6); display: block; }
+    .head { font-family: var(--font-head, sans-serif); font-weight: 600; font-size: 104px; line-height: 1; letter-spacing: -0.035em; color: var(--ink, #14161a); }
+    .head span { display: inline-block; }
+    .head em { font-style: normal; color: var(--accent-ink, #1d4fd0); }
+    .sub { font-family: var(--font-body, sans-serif); font-weight: 400; font-size: 36px; line-height: 1.35; color: var(--ink-2, #454b55); margin-top: 28px; }
+
+    /* stacked layouts: centred above the device */
+    #cp-layout.stacked .beat { align-items: center; text-align: center; }
+    #cp-layout.stacked .kick { justify-content: center; margin-bottom: 18px; }
+    #cp-layout.portrait .head { font-size: 88px; }
+    #cp-layout.portrait .sub { font-size: 34px; margin-top: 18px; }
+    #cp-layout.tall .head { font-size: 80px; }
+    #cp-layout.tall .sub { font-size: 32px; margin-top: 16px; }
+    #cp-layout.square .head { font-size: 76px; }
+    #cp-layout.square .sub { font-size: 30px; margin-top: 20px; }
+    #cp-layout.square .kick { font-size: 28px; }
+
+    /* frame=none (store previews): one small caption plate over the footage, no kicker or sub */
+    #cp-layout.bare .beat { align-items: center; justify-content: flex-end; text-align: center; }
+    #cp-layout.bare .kick, #cp-layout.bare .sub { display: none; }
+    #cp-layout.bare .head { font-size: 44px; letter-spacing: -0.02em; padding: 18px 30px; border-radius: 22px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); }
+  </style>
+  <div id="root" data-composition-id="copy"
+    data-composition-variables='[
+      {"id":"layout","type":"enum","label":"Layout","default":"landscape","options":[{"value":"portrait","label":"9:16"},{"value":"tall","label":"4:5"},{"value":"square","label":"1:1"},{"value":"landscape","label":"16:9"}]},
+      {"id":"frame","type":"enum","label":"Device frame","default":"phone","options":[{"value":"phone","label":"Phone"},{"value":"none","label":"None (store preview)"}]},
+      {"id":"w","type":"number","label":"Width","default":1920},{"id":"h","type":"number","label":"Height","default":1080},
+      {"id":"safeTop","type":"number","label":"Safe top","default":54},{"id":"safeBottom","type":"number","label":"Safe bottom","default":54},
+      {"id":"safeLeft","type":"number","label":"Safe left","default":96},{"id":"safeRight","type":"number","label":"Safe right","default":96}
+    ]'>
+    <div id="cp-layout">
+      <div id="cp-box">
+        <!-- One beat per headline. Five words or fewer, one accent word in <em>, every line in claims.json.
+             Each word sits in its own <span> so it can arrive on its own. -->
+        <div id="cp-b1" class="beat clip" data-start="0" data-duration="3.3" data-track-index="0">
+          <div class="kick" id="cp-k1"><i></i>Feature name</div>
+          <div class="head" id="cp-h1"><span>The</span> <span>hook,</span> <span><em>shown.</em></span></div>
+          <div class="sub" id="cp-s1">One line that says what just happened.</div>
+        </div>
+        <div id="cp-b2" class="beat clip" data-start="3.35" data-duration="3.25" data-track-index="0">
+          <div class="kick" id="cp-k2"><i></i>Feature name</div>
+          <div class="head" id="cp-h2"><span>One</span> <span>benefit,</span> <span><em>working.</em></span></div>
+          <div class="sub" id="cp-s2">Named in the app's own words.</div>
+        </div>
+        <div id="cp-b3" class="beat clip" data-start="6.65" data-duration="2.85" data-track-index="0">
+          <div class="kick" id="cp-k3"><i></i>Feature name</div>
+          <div class="head" id="cp-h3"><span>Then</span> <span>the</span> <span><em>payoff.</em></span></div>
+          <div class="sub" id="cp-s3">The result the viewer came for.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const v = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+    const F = { layout: v.layout || "landscape", frame: v.frame || "phone", w: +v.w || 1920, h: +v.h || 1080,
+      st: +v.safeTop || 0, sb: +v.safeBottom || 0, sl: +v.safeLeft || 0, sr: +v.safeRight || 0 };
+    const COPY = { portrait: 0.34, tall: 0.3, side: 0.5 };   // shared with product.html
+    const bare = F.frame === "none";
+    const stacked = F.layout === "portrait" || F.layout === "tall";
+    const safe = { x: F.sl, y: F.st, w: F.w - F.sl - F.sr, h: F.h - F.st - F.sb };
+    const box = bare ? { x: safe.x, y: safe.y, w: safe.w, h: safe.h }
+      : stacked ? { x: safe.x, y: safe.y, w: safe.w, h: Math.round(safe.h * COPY[F.layout]) }
+      : { x: safe.x, y: safe.y, w: Math.round(safe.w * COPY.side) - 48, h: safe.h };
+    const lay = document.getElementById("cp-layout");
+    lay.classList.add(F.layout);
+    if (stacked) lay.classList.add("stacked");
+    if (bare) lay.classList.add("bare");
+    Object.assign(document.getElementById("cp-box").style,
+      { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" });
+
+    const tl = gsap.timeline({ paused: true });
+    // each beat leaves in 150 ms; the next one starts 50 ms after it is gone. The first headline is
+    // already on screen at frame 0: that frame is the thumbnail.
+    const beats = [
+      { n: 1, s: 0, e: 3.3, held: true },
+      { n: 2, s: 3.35, e: 6.6 },
+      { n: 3, s: 6.65, e: 9.5 },
+    ];
+    beats.forEach(({ n, s, e, held }) => {
+      if (!held) {
+        tl.fromTo(`#cp-k${n}`, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out", immediateRender: false }, s);
+        tl.fromTo(`#cp-h${n} span`, { opacity: 0, y: 46 },
+          { opacity: 1, y: 0, duration: 0.42, ease: "expo.out", stagger: 0.07, immediateRender: false }, s + 0.06);
+        tl.fromTo(`#cp-s${n}`, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out", immediateRender: false }, s + 0.4);
+      }
+      tl.fromTo(`#cp-b${n} > *`, { opacity: 1 }, { opacity: 0, duration: 0.15, ease: "power1.in", immediateRender: false }, e - 0.15);
+    });
+    window.__timelines = window.__timelines || {};
+    window.__timelines["copy"] = tl;
+  </script>
+</template>

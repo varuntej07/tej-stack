@@ -1,4 +1,4 @@
 interface:
   display_name: "Promo Reel"
-  short_description: "Render an app promo or store preview from real screens"
-  default_prompt: "Use $promo-reel to make a 20 second promo video of my app from real screens, synced to my song, with a beat table for my approval first."
+  short_description: "Make an app promo or store video for any platform from real screens"
+  default_prompt: "Use $promo-reel to make a promo video of my app for the platforms I name, from real screens, with a beat table for my approval first."

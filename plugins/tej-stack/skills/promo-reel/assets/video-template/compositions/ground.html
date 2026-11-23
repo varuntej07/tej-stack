@@ -1,0 +1,24 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #gr-bg { position: absolute; inset: 0; background: var(--ground, #f4f6f8); overflow: hidden; }
+    .gr-haze { position: absolute; border-radius: 50%; filter: blur(120px); aspect-ratio: 1; }
+    #gr-a { width: 62%; left: -18%; top: -22%; background: var(--haze-a, rgba(47, 109, 246, 0.2)); }
+    #gr-b { width: 54%; right: -16%; bottom: -20%; background: var(--haze-b, rgba(246, 160, 47, 0.12)); }
+  </style>
+  <!-- The ground every scene sits on. Never pure white or black: store art and feeds swallow it.
+       Its slow drift is the only motion that runs the whole film. -->
+  <div id="root" data-composition-id="ground">
+    <div id="gr-bg" class="clip" data-start="0" data-duration="12.5" data-track-index="0" data-layout-ignore>
+      <div id="gr-a" class="gr-haze"></div>
+      <div id="gr-b" class="gr-haze"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#gr-a", { x: 0, y: 0 }, { x: 120, y: 50, duration: 12.5, ease: "none" }, 0);
+    tl.fromTo("#gr-b", { x: 0, y: 0 }, { x: -100, y: -40, duration: 12.5, ease: "none" }, 0);
+    window.__timelines = window.__timelines || {};
+    window.__timelines["ground"] = tl;
+  </script>
+</template>

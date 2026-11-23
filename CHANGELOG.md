@@ -2,6 +2,16 @@
 
 All notable changes to Tej Stack. Versions follow semantic versioning; the current version lives in `VERSION`.
 
+## 0.12.0 (2026-11-23)
+
+- `/promo-reel` is rebuilt on [HyperFrames](https://github.com/heygen-com/hyperframes) and now makes a video for any platform you name: TikTok, Reels, Shorts, Stories, 4:5 and square feed, X, LinkedIn, YouTube, Product Hunt, landing-page loops, Google Play videos and feature graphics, and App Store previews for iPhone, iPad and Mac. `studio.py platforms` lists them.
+- It sets up a `video-studio/` folder in your repo (`studio.py init`) with one dated folder per video, so the next ad starts from the last one (`new --from`). One set of scenes renders every size: each scene lays itself out from the size and safe margins it is given, instead of one HTML file per format.
+- `studio.py verify` is the delivery gate: every rendered file is checked against its platform, every on-screen line against the claims ledger, and nothing ships while a placeholder screen remains. Limits that only third-party guides state warn instead of fail; store limits from Apple and Google fail.
+- Designed scenes (type, brand graphics) are now allowed on social cuts. They may not imitate app UI, are listed in `video.json`, and their words go through the same claims ledger. App Store previews still take captured footage only.
+- `verify` also measures motion in every rendered file (`motioncheck.py`): frozen stretches, motion per second, and the loop seam. A film can pass every still and be frozen; this catches it. The directing rules behind it (timing first, numbers instead of adjectives, damping ratios, what "done" means) are in `references/motion-playbook.md`, adapted from Florence's Motion Playbook.
+- New honest-edit tool (`patchlib.py`) for renaming, re-timing and cleaning real captures, with every pixel edit logged. New references for platforms, ad craft, capture on Android, iOS, web and desktop, and the HyperFrames contract.
+- Removed: the ad-kit springs engine and Playwright renderer (`engine.js`, `scene.template.html`, `render.py`, `audio.py`, `beatgrid.py`, `finish.py`). HyperFrames renders, finds the beats and mixes the music now. `check_specs.py --profile` still accepts the old profile names.
+
 ## 0.11.0 (2026-11-19)
 
 - New `/tej-core:lag-doctor` skill: inventories every real-time LLM call, measures p50, p95 and p99 per stage from production logs, compares each stage against live official provider docs, asks what bothers you, and writes a concise doc-referenced plan that stops for approval. Model, effort and thinking changes are gated behind a preregistered eval; `lag-doctor recheck` reruns the saved queries after a deploy.
