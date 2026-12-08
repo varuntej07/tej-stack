@@ -6,8 +6,8 @@ Real per-subsystem behavior is in each `.context/1-docs/ARCH-*.md` section 4.
 ## FastFail
 
 For live turns a person is waiting on (voice, typing assist, interactive UI round trips).
-Paths: <none yet; list globs, and mirror them as `fastfail_path_regex` in `.context/tej-core.json`
-so the Stop hook enforces it>.
+Paths: <none yet; list globs. The evaluator agent reads this list and rejects a retry or backoff
+added on these paths>.
 
 1. **Zero retries on the live path.** No retry loop, no backoff, no re-asking a provider already
    known to be slow while the user waits.

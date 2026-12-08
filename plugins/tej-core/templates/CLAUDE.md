@@ -39,6 +39,9 @@ Always-on rules: `.claude/rules/` (`architecture-invariants.md` holds the hard c
 
 ## tej-core skills
 
+Optional: the user typing one asks for it; otherwise open one when it fits the task. The
+boundaries in `.claude/rules/` and the tej-core hooks hold with or without a skill.
+
 | Skill | Does |
 |---|---|
 | `/tej-core:feature` | ARCH read, `SPEC-<slug>.md`, approval stop, build, evaluator loop, compound |

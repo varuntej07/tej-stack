@@ -4,10 +4,28 @@
 #   "repos": ["C:/code/app", "C:/code/app-api"]     every repo whose specs this session shows
 #   "never_touch": ["old-clone", "decoy-repo"]       folders a session must never read or edit
 #   "source_extensions": "py|ts|tsx"                 files verify.sh judges
-#   "fastfail_path_regex": "(/voice/|/stt/)"         paths where a retry or backoff is blocked
+#   "fastfail_path_regex": "(/voice/|/stt/)"         unused since 0.12.0 (the evaluator judges retries)
 #   "forbid_project_memory": true                    durable facts belong in the repo, not memory
+#   "outward_commands": ["deploy\\.sh", "lk agent deploy"]  extra commands that ask the user first (outward.sh);
+#                                                    a repo can only add to the built-in list, never remove from it
 
 cfg_file=""
+
+# Outcome counters: one tab-separated line per event, closed enum values only, never text.
+#   date  session  kind  outcome  [detail]
+# Read them with: awk -F'\t' '{print $3, $4}' ~/.claude/tej-core/counters.tsv | sort | uniq -c
+tej_home="$HOME/.claude/tej-core"
+count() {
+  mkdir -p "$tej_home" 2>/dev/null || return 0
+  printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${TEJ_SESSION:--}" "$1" "$2" "${3:-}" \
+    >> "$tej_home/counters.tsv" 2>/dev/null
+  return 0
+}
+
+# session_id from a hook's JSON input, without jq.
+hook_session() {
+  printf '%s' "$1" | grep -m1 -oE '"session_id"[[:space:]]*:[[:space:]]*"[^"]*"' | cut -d'"' -f4
+}
 
 cfg_find() {
   # $1 = repo root. Sets cfg_file when the repo was initialized.

@@ -31,7 +31,7 @@ Copy each template from this plugin's `templates/` folder and fill it from what 
 |---|---|---|
 | `CLAUDE.md` | [CLAUDE.md](../../templates/CLAUDE.md) | Product paragraph, canonical paths, the subsystem lookup table, the invariants you saw |
 | `AGENTS.md` | [AGENTS.md](../../templates/AGENTS.md) | As is (Codex and other agents read it) |
-| `.context/tej-core.json` | [tej-core.json](../../templates/tej-core.json) | `repos` (this one plus siblings, forward slashes), `never_touch`, the repo's real `source_extensions`, `fastfail_path_regex` built from the FastFail paths |
+| `.context/tej-core.json` | [tej-core.json](../../templates/tej-core.json) | `repos` (this one plus siblings, forward slashes), `never_touch`, the repo's real `source_extensions`, `fastfail_path_regex` built from the FastFail paths, `outward_commands` (an extended regex per deploy or publish command the repo's docs or scripts name, so they ask the user first; `[]` when none) |
 | `.claude/rules/project-workflow.md` | [project-workflow.md](../../templates/rules/project-workflow.md) | The real test commands from manifests and CI, evals, log and database locations, release targets |
 | `.claude/rules/resilience-profiles.md` | [resilience-profiles.md](../../templates/rules/resilience-profiles.md) | FastFail and Resilient path globs (frontmatter `paths:` too) |
 | `.claude/rules/architecture-invariants.md` | [architecture-invariants.md](../../templates/rules/architecture-invariants.md) | Defaults plus any invariant the code or docs already state |

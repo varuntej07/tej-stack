@@ -1,6 +1,6 @@
 # Tej Stack skills
 
-Nine audit skills you call when you need one. They live in the same marketplace as Tej Core and install separately. Each one reports with the file and line, the measurement, or the doc that backs every finding, names the check that would prove it wrong, and says "not checked" when it could not verify something. None of them change your code unless you ask.
+Eight audit skills you call when you need one. They live in the same marketplace as Tej Core and install separately. Each one reports with the file and line, the measurement, or the doc that backs every finding, names the check that would prove it wrong, and says "not checked" when it could not verify something. None of them change your code unless you ask.
 
 ## Install
 
@@ -52,7 +52,6 @@ Use `--project` (Unix) or `-Scope project` (Windows) to install into the current
 | `/abstraction-police` | Codebase janitor | Finds near-duplicate abstractions, drifted copies and premature abstractions, and ranks which merges are worth doing. |
 | `/big-o-police` | Performance engineer | Finds where a different data structure or algorithm measurably cuts time or memory, proves each win, and refuses the ones that do not pay. |
 | `/get-cited` | AI search strategist | Audits a website for ChatGPT, Perplexity, Claude and Google AI answers, with a proof per finding, and refuses AEO myths. |
-| `/x-ray` | Staff engineer at a whiteboard | Maps a file, repo flow or concept into a clickable block diagram. Each block shows its file, signature, inputs, outputs, config and docs. |
 | `/cost-police` | CFO who reads code | Finds where LLM tokens, metered services and cloud infrastructure waste money, and where one bug or abuser could run up the bill. Every dollar figure shows its math and a cited live price. |
 | `/promo-reel` | Motion designer | Turns your real app into a short promo video: a social ad, an App Store or Play preview, or a landing-page loop. Real screens, real copy, nothing the app cannot do. |
 | `/tej` | Front desk | Routes a vague or voice-dictated request ("run tay stack on this") to the right skill. |
@@ -66,7 +65,7 @@ Use `--project` (Unix) or `-Scope project` (Windows) to install into the current
 | Is this code repeating itself, or abstracted too early? | `/abstraction-police` |
 | Why is this slow, and what fix pays off? | `/big-o-police` |
 | Why doesn't AI search cite my site? | `/get-cited` |
-| How does this code or idea work, step by step? | `/x-ray` |
+| How does this code, process or idea work, step by step? | `/tej-core:lld` (moved from `/x-ray` to Tej Core in 0.12.0) |
 | Where is my API or cloud bill going, and could it blow up? | `/cost-police` |
 | Can I get a promo video of my app without hiring an editor? | `/promo-reel` |
 | Not sure | `/tej` and describe it |

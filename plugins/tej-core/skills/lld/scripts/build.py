@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Validate an x-ray graph JSON and render it into the canvas HTML page.
+"""Validate an LLD graph JSON and render it into the node-canvas HTML page.
 
 Usage:
-  python3 build.py graph.json -o x-ray-auth.html            # local file (full HTML document)
-  python3 build.py graph.json -o x-ray-auth.html --target artifact   # fragment for an Artifact publish
+  python3 build.py graph.json -o lld-auth.html                     # local file (full HTML document)
+  python3 build.py graph.json -o lld-auth.html --target artifact   # fragment for an Artifact publish
   python3 build.py graph.json --check                           # validate only
+  python3 build.py graph.json --check --root ../app --root ../api  # also prove every file:line and excerpt
 
 Exit code 0 = built (warnings allowed), 1 = errors in the graph.
 Standard library only.
@@ -19,13 +20,22 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "..", "assets", "template.html")
 
+# Each kind draws as a shape (see references/schema.md): trigger/entry/route a start pill,
+# decision a diamond, loop a ring, datastore a cylinder, queue a stack, file a page, model a
+# circle, service a cloud, human a speech bubble, guard a shield, error an octagon, output a
+# finish pill, everything else a rounded tile.
 KINDS = {
-    "entry", "route", "function", "method", "class", "module", "component", "hook", "middleware",
-    "service", "external", "model", "datastore", "cache", "queue", "data", "file", "config",
-    "decision", "error", "step", "concept", "formula", "output", "test",
+    "trigger", "entry", "route", "function", "method", "class", "module", "component", "hook",
+    "action", "step", "middleware", "config", "decision", "loop", "datastore", "cache", "data",
+    "queue", "file", "model", "ai", "service", "external", "human", "guard", "error", "concept",
+    "formula", "output", "test",
 }
-EDGE_KINDS = {"call", "data", "async", "return", "conditional"}
-MODES = {"code", "concept", "hybrid"}
+EDGE_KINDS = {"call", "data", "async", "return", "conditional", "loop"}
+NO_LOCATION_KINDS = {
+    "external", "service", "datastore", "cache", "queue", "model", "ai", "data", "concept", "step",
+    "output", "decision", "human", "trigger",
+}
+MODES = {"code", "process", "concept", "hybrid"}
 
 
 def validate(g):
@@ -68,8 +78,10 @@ def validate(g):
             continue
         if not m.get("summary"):
             warnings.append(f"{where} has no metadata.summary.")
+        if not (n.get("plain") or m.get("plain")):
+            warnings.append(f"{where} has no 'plain' line; the Play walk and the details view fall back to the summary.")
         loc = m.get("location")
-        if mode == "code" and n.get("kind") not in {"external", "service", "datastore", "cache", "queue", "model", "data", "concept", "step", "output", "decision"}:
+        if mode == "code" and n.get("kind") not in NO_LOCATION_KINDS:
             if not (isinstance(loc, dict) and loc.get("file")):
                 warnings.append(f"{where} is a code block without metadata.location.file.")
         if isinstance(loc, dict) and loc.get("line") is not None and not isinstance(loc.get("line"), int):
@@ -80,6 +92,13 @@ def validate(g):
                 warnings.append(f"{where} has a source without an http(s) URL; it is hidden.")
         if m.get("runtime") and not m.get("runtime_source"):
             warnings.append(f"{where} has runtime values without 'runtime_source' (for example 'app.log 2026-10-10').")
+    if not (g.get("plain") or g.get("summary")):
+        warnings.append("No top-level 'plain' or 'summary'; the intro card has no story.")
+    for i, s in enumerate(g.get("stickies", []) or []):
+        if not (isinstance(s, dict) and s.get("text")):
+            errors.append(f"stickies[{i}] needs a 'text'.")
+        elif s.get("near") and s["near"] not in {n.get("id") for n in nodes if isinstance(n, dict)}:
+            warnings.append(f"stickies[{i}] near '{s['near']}' is not a node id; it goes to the first lane.")
     if g.get("root") and g["root"] not in ids:
         errors.append(f"root '{g['root']}' is not a node id.")
     for i, e in enumerate(g.get("edges", []) or []):
@@ -100,15 +119,55 @@ def validate(g):
     return errors, warnings
 
 
+def first_code_line(code):
+    for line in str(code).splitlines():
+        if line.strip():
+            return line.strip()
+    return ""
+
+
+def verify_sources(g, roots):
+    """Prove each location against the real files: the file exists under one of the roots, the
+    line is inside it, and a code excerpt's first line is the file's text at its stated line."""
+    errors = []
+    for n in g.get("nodes", []):
+        m = n.get("metadata") or {}
+        loc = m.get("location")
+        if not (isinstance(loc, dict) and loc.get("file")):
+            continue
+        where = f"node '{n.get('id')}'"
+        path = next((os.path.join(r, loc["file"]) for r in roots if os.path.isfile(os.path.join(r, loc["file"]))), None)
+        if path is None:
+            errors.append(f"{where}: {loc['file']} is not under any --root.")
+            continue
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+        for key in ("line", "end_line"):
+            if isinstance(loc.get(key), int) and not 1 <= loc[key] <= len(lines):
+                errors.append(f"{where}: {key} {loc[key]} is outside {loc['file']} ({len(lines)} lines).")
+        first = first_code_line(m.get("code", ""))
+        start = m.get("code_line", loc.get("line"))
+        if not first or not isinstance(start, int):
+            continue
+        if 1 <= start <= len(lines) and lines[start - 1].strip() == first:
+            continue
+        found = [i + 1 for i, text in enumerate(lines) if text.strip() == first]
+        lo, hi = loc.get("line") or 1, loc.get("end_line") or loc.get("line") or len(lines)
+        found.sort(key=lambda n: (not lo <= n <= hi, abs(n - lo)))
+        hint = f" It appears at line {', '.join(map(str, found[:3]))}; set metadata.code_line." if found else " It is not in the file; copy the excerpt from the source."
+        errors.append(f"{where}: the code excerpt does not start at {loc['file']}:{start}.{hint}")
+    return errors
+
+
 def render(g, target):
     with open(TEMPLATE, encoding="utf-8") as f:
         tpl = f.read()
     g.setdefault("generated_at", dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
-    g.setdefault("generator", "x-ray skill")
+    g.setdefault("generator", "tej-core lld")
     data = json.dumps(g, ensure_ascii=False, indent=None, separators=(",", ":"))
     data = data.replace("</", "<\\/").replace("<!--", "<\\!--")
-    title = html.escape(str(g.get("title", "X-Ray"))[:80])
-    out = tpl.replace("__XRAY_TITLE__", title, 1).replace("/*__XRAY_DATA__*/", data, 1)
+    title = html.escape(str(g.get("title", "LLD"))[:80])
+    out = tpl.replace("__LLD_TITLE__", title, 1).replace("/*__LLD_DATA__*/", data, 1)
     if target == "local":
         out = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
@@ -119,10 +178,12 @@ def render(g, target):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("graph", help="path to graph JSON")
-    ap.add_argument("-o", "--out", help="output HTML path (default: x-ray-<graph name>.html)")
+    ap.add_argument("-o", "--out", help="output HTML path (default: lld-<graph name>.html)")
     ap.add_argument("--target", choices=["local", "artifact"], default="local",
                     help="local = full HTML document to open in a browser; artifact = fragment for the Artifact tool")
     ap.add_argument("--check", action="store_true", help="validate only")
+    ap.add_argument("--root", action="append", default=[],
+                    help="repo root to resolve location.file against (repeat for several repos); proves lines and excerpts")
     a = ap.parse_args()
     try:
         with open(a.graph, encoding="utf-8") as f:
@@ -131,6 +192,8 @@ def main():
         print(f"ERROR: cannot read graph: {e}")
         return 1
     errors, warnings = validate(g)
+    if a.root and not errors:
+        errors += verify_sources(g, a.root)
     for w in warnings:
         print(f"warn: {w}")
     for e in errors:
@@ -142,7 +205,7 @@ def main():
     if a.check:
         print(f"OK: {n} blocks, {m} links, {len(warnings)} warning(s).")
         return 0
-    out = a.out or "x-ray-" + os.path.splitext(os.path.basename(a.graph))[0] + ".html"
+    out = a.out or "lld-" + os.path.splitext(os.path.basename(a.graph))[0] + ".html"
     with open(out, "w", encoding="utf-8") as f:
         f.write(render(g, a.target))
     print(f"OK: wrote {out} ({n} blocks, {m} links, {len(warnings)} warning(s), target={a.target}).")

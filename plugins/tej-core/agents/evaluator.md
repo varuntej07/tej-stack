@@ -43,9 +43,11 @@ is a verdict that the implementing session must satisfy.
    `.context/1-docs/ARCH-*.md` was updated in the same change. A missing update is a FAIL.
 8. **Duplication.** A near-duplicate of an existing helper, a drifted copy of a constant, or a
    single-caller abstraction introduced by the diff.
-9. **Tests and evals ran.** Look for recorded commands and output in the spec or the invoking
-   prompt. You MAY run the fast, read-only suites `project-workflow.md` lists, scoped to touched
-   files. Never run builds, deploys, launches, or anything that file marks as slow, paid or
+9. **Tests and evals ran.** Look for recorded commands and output in the spec, the invoking
+   prompt, or run logs in `.context/4-scratchpad/runs/` (first line `$ <command>`, last line
+   `exit=<code>`); read a log's last lines and grep it for failures rather than trusting a
+   summary of it. You MAY run the fast, read-only suites `project-workflow.md` lists, scoped to
+   touched files. Never run builds, deploys, launches, or anything that file marks as slow, paid or
    user-run; require recorded output for those or mark them UNVERIFIED. Note which evals apply
    and whether they ran. Compare failures against the baselines the file records.
 10. **Test policy.** If `working-style.md` declares a test freeze, new test files, cases or

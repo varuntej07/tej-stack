@@ -1,0 +1,5 @@
+interface:
+  display_name: "Tej Core LLD"
+  short_description: "Map any flow, process or idea as a clickable n8n-style canvas"
+  brand_color: "#172554"
+  default_prompt: "Use $lld to map this flow as a node canvas where each step is a shape, Play walks it in plain words, and clicking a step shows what comes in, its real code or source, and what goes out."

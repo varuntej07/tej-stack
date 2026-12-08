@@ -42,7 +42,7 @@ Article (author and dates must match what the page shows):
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "How we cut cold-start latency 60%",
-  "author": { "@type": "Person", "name": "Varun Tej", "url": "https://acme.example/team/varun" },
+  "author": { "@type": "Person", "name": "Sam Rivera", "url": "https://acme.example/team/sam" },
   "datePublished": "2026-08-14",
   "dateModified": "2026-09-02"
 }

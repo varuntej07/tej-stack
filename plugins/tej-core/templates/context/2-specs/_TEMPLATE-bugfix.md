@@ -1,6 +1,6 @@
 ---
 spec: BUG-<slug>
-status: draft            # draft | in_progress | closing | done
+status: draft            # draft | in_progress | closing | done | shelved
 owner_repos: [<repo>]    # keep only the touched ones
 arch_docs: [ARCH-<subsystem>.md]
 profile: Resilient       # or FastFail

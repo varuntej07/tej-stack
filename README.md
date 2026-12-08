@@ -15,7 +15,7 @@ I built this because I ship apps alone with Claude Code and Codex, and every new
 - Anyone tired of the agent rushing into code before it understands the problem
 - Anyone who has been told "fixed" and then found the bug still there
 
-Two more things live in this marketplace: nine [evidence-first audit skills](docs/skills.md) (feature audits, failure traces, cost and performance hunts, code maps, promo videos) and [speed-dial](docs/speed-dial.md), a hook that runs your saved commands from a short prompt. Both install separately. The rest of this page is about Tej Core.
+Two more things live in this marketplace: eight [evidence-first audit skills](docs/skills.md) (feature audits, failure traces, cost and performance hunts, promo videos) and [speed-dial](docs/speed-dial.md), a hook that runs your saved commands from a short prompt. Both install separately. The rest of this page is about Tej Core.
 
 ## See it work
 
@@ -168,13 +168,16 @@ Or paste this into Claude Code and let it do the work:
 | Jump straight into code | Open with the pain, how it works now, the idea, and why it should work, in plain first person. Then the diagrams, data flow, budgets and file:line. Then wait for your OK. |
 | Fix the one example you pasted | Lay out every shape of the bug as a table, including the near misses where the fix must not fire, and fix the class. |
 | Say "fixed" when it compiles | Say "fixed" only after the symptom is seen gone on the real surface. Otherwise say "unverified". |
-| Try a third tweak of the same idea | After two failed fixes, attack the premise. |
 | Swallow errors to make a test pass | Keep the cause. A silent `catch {}` or `except: pass` written this session blocks the turn. |
 | Hide half-built work behind a flag | No feature flags. Shipping the code is turning it on. |
 | Ship an edit nobody checked | Every source edit ends with a read-only evaluator PASS against a written spec. In a repo set up with `init`, the end-of-turn check blocks the turn until that happens. |
-| Forget your system by next week | Read the architecture doc for a subsystem before editing it, and refresh the docs after every change. |
+| Forget your system by next week | Keep an architecture doc per subsystem next to the code, and refresh it after every change. |
+| Commit or push the moment they think the work is done | Ask you first: `git commit`, `push`, `tag`, `gh pr create`, `gh release` and package publishes stop for your OK, plus any deploy command a repo lists. |
+| Run blind on cost | See, after every tool call, how many calls it has made, how big its context is, and what the session has cost at list price. |
 
 These apply in every repo from the first session, with no setup. The end-of-turn check and the architecture docs switch on in a repo once you run `init` there.
+
+**It tells the model what is around it, not how to think.** Microsoft's [Freehand paper](https://arxiv.org/abs/2612.02442) measured that frontier models score higher at about half the cost when the harness leaves strategy, timeouts and memory to them, and that lower-tier models still gain from step-by-step habits. So Tej Core describes the tools, the memory and the boundaries to every model, enforces the boundaries with hooks, and adds the step-by-step habits (evidence before theory, attack the premise after two failed fixes, read the architecture doc first) only when the session runs on a lower-tier model.
 
 ## The commands
 
@@ -188,6 +191,7 @@ These apply in every repo from the first session, with no setup. The end-of-turn
 | `/tej-core:release` | A pass or fail scorecard across every repo in scope. Asks before any build, tag, push or deploy. |
 | `/tej-core:compound` | After a change: updates the architecture docs, turns new failure modes into rules, archives finished specs. |
 | `/tej-core:spotlight` | SEO and AEO in one pass. Probes your live site the way Googlebot and GPTBot see it, ranks what keeps you out of Google and AI answers, plans the fixes, **stops for your approval**, then ships them with a freshness loop. `spotlight recheck` reruns it, and every session reminds you once when the monthly recheck is due. |
+| `/tej-core:lld` | Maps any flow, feature, process or idea as an n8n-style canvas: each step is a shape that says what it is, Play walks it in plain words, and clicking a step opens what comes in, its real code at a proven file:line, and what goes out. Works in any repo, or with no code at all. |
 | `/tej-core:lag-doctor` | Finds every LLM call a person waits on, pulls p50, p95 and p99 from your production logs, splits the wait into stages, checks each against the provider's current docs, asks which wait bothers you, and writes a doc-backed plan that **stops for your approval**. `lag-doctor recheck` reruns the queries after the deploy. |
 | `tej-core:evaluator` agent | A strict, read-only reviewer that returns PASSED or REJECTED with file:line reasons. The feature and bugfix loops call it until it passes. |
 
@@ -199,7 +203,11 @@ claude plugin install tej-core@tej-stack          once per machine, user scope
         ▼
 every session ──► SessionStart hook ──► the rules above
         │                          └──► your own rules, from ~/.claude/tej-core/rules.md
-        │                          └──► repo set up? ──► repo map + active specs
+        │                          └──► lower-tier model? ──► the step-by-step habits
+        │                          └──► repo set up? ──► repo map + active spec counts
+        ▼
+each shell call ──► PreToolUse hook ──► commit, push, tag, PR, release, publish, deploy? ──► ask you
+each tool call ──► PostToolUse hook ──► one meter line: calls, context, tokens, cost, minutes
         ▼
 /tej-core:init ──► CLAUDE.md router · .claude/rules/ · .context/1-docs (ARCH docs)
                    .context/2-specs (templates) · .context/tej-core.json · AGENTS.md
@@ -213,7 +221,15 @@ end of turn ──► Stop hook ──► only in set-up repos, only files this 
 
 **The end-of-turn check** runs only in repos where you ran `init`, judges only files this session edited, never builds or runs tests, and never blocks twice in a row. It catches silent catches, new `*_ENABLED` flags, AI attribution trailers, retries on paths that should fail fast, specs marked done with unchecked boxes, and source edits that no evaluator PASS has covered since the last edit.
 
-**Tej Core routes first.** Features go through `/tej-core:feature`, bugs through `/tej-core:bugfix`, questions through `/tej-core:search`, PRs and releases through their commands. Other skill packs still work; the rules use them for sub-steps inside a Tej Core flow (browser QA, diagnosis, design review) rather than instead of it.
+**Skills are optional, boundaries are not.** Typing a command asks for it; otherwise the agent opens one when it fits, or works without one. Other skill packs are equally available. The approval stops, the evaluator gate and the ask before commits hold either way, because hooks enforce them rather than the skill text.
+
+**Which models get the habits.** `rules/coaching-models` lists substrings of lower-tier model ids (`sonnet`, `haiku`, `flash`, `-mini`, `-nano`, `-sol`). Put your own list in `~/.claude/tej-core/coaching-models` to change it; an empty file means no model gets them.
+
+**Deploy commands that should ask.** Add extended regexes to `"outward_commands"` in a repo's `.context/tej-core.json`, for example `"(bash|sh)[^|;&]*deploy\\.sh"` or `"firebase[[:space:]]+deploy"`. A repo can add commands to the list, never remove the built-in ones.
+
+**The meter** reads only the new bytes of the session transcript, about 300 ms per call. Prices come from Anthropic's pricing page and live in `scripts/prices.tsv`; it is a list-price estimate, not your bill, and a model it does not know shows "cost unknown". It needs Python 3.8 or newer; without it there is no meter line and nothing else changes.
+
+**What it writes on your machine.** Every hook appends one line per outcome to `~/.claude/tej-core/counters.tsv`: a timestamp, the session id, and closed values such as `outward asked push` or `verify blocked evaluator_missing`. Never file contents, commands or prompts, and it is never sent anywhere. Per-session scratch lives in `~/.claude/tej-core/state/` and is cleared after 7 days. To see what happened: `awk -F'\t' '{print $3, $4}' ~/.claude/tej-core/counters.tsv | sort | uniq -c`.
 
 If `bash` is missing, the hooks skip quietly. They never break a session.
 
@@ -236,6 +252,12 @@ If `bash` is missing, the hooks skip quietly. They never break a session.
 **The end-of-turn check blocked a turn.** It prints exactly what it found and the file. Fix it, or tell the agent why the rule does not apply here and it will say so and finish. It never blocks the same turn twice.
 
 **It says the evaluator has not passed.** Source files changed this session and no `tej-core:evaluator` PASS came after the last edit. The agent writes or names the spec under `.context/2-specs/`, runs the evaluator until PASSED, and records the spec path in `.context/4-scratchpad/.evaluator-passed`. The feature and bugfix commands do this on their own. Work that started in plain chat has to do it too.
+
+**It blocked while the evaluator was still running.** The agent touches `.context/4-scratchpad/.evaluator-running` right before it starts the evaluator. While that file is newer than every edited source file and younger than the minutes written on its first line (30 when blank, at most 240), a turn that only waits for the verdict is not blocked.
+
+**A commit or push was refused in CI or `claude -p`.** Those runs have nobody to answer the ask, and Claude Code denies a prompt nobody can answer. Run them in `dontAsk` permission mode with the commands allowed (Tej Core then lets the step run and only counts it), or approve them with a `PermissionRequest` hook in that pipeline's settings.
+
+**Old specs pile up.** Ask `/tej-core:compound` to clear the backlog: specs nobody touched for a week that still have open boxes move to `.context/3-log/` as `status: shelved`, with their boxes kept and listed in one `SHELVED-<date>.md`. Shelved is never marked done.
 
 **You want it off for one repo.** Delete that repo's `.context/tej-core.json`. The rules still load, but the check and the orientation stop.
 
@@ -278,7 +300,7 @@ The files `init` wrote in your repos (`CLAUDE.md`, `.claude/rules/`, `.context/`
 
 ## Also here
 
-- **[Tej Stack skills](docs/skills.md).** Nine audit skills for when you need a specialist: `/walkie-talkie` audits a finished feature through every user and actor, `/trace-failure` explains an error as a causal chain, `/big-o-police` and `/cost-police` find performance and billing wins and refuse the fake ones, `/x-ray` maps a flow into a clickable diagram, `/promo-reel` cuts an ad from your real app. Every finding comes with its evidence and the check that would prove it wrong.
+- **[Tej Stack skills](docs/skills.md).** Eight audit skills for when you need a specialist: `/walkie-talkie` audits a finished feature through every user and actor, `/trace-failure` explains an error as a causal chain, `/big-o-police` and `/cost-police` find performance and billing wins and refuse the fake ones, `/promo-reel` cuts an ad from your real app. Every finding comes with its evidence and the check that would prove it wrong.
 - **[speed-dial](docs/speed-dial.md).** Type "make the play store build" and your saved command starts in a new window before the model runs. Needs your own TypeSafe key.
 
 ## Contributing
