@@ -95,8 +95,11 @@ elif [ -n "$changed" ]; then
   count evaluator waiting "${wait_min}min"
 fi
 
+# Only specs this session edited: a spec closed in an earlier session is compound's backlog, and
+# checking every spec on every Stop blocked sessions that never touched them.
 for s in .context/2-specs/SPEC-*.md .context/2-specs/BUG-*.md; do
   [ -f "$s" ] || continue
+  [ "$s" -nt "$stamp" ] || continue
   if grep -qE '^status:[[:space:]]*(closing|done)' "$s" && grep -q -- '- \[ \]' "$s"; then
     add "$s: marked closing/done with unchecked acceptance criteria" spec_open_boxes
   fi

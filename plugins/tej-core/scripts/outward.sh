@@ -63,12 +63,17 @@ if [ "$mode" = "post" ]; then
   count outward ran "$kind"
   exit 0
 fi
-# dontAsk turns every prompt into a refusal (Claude Code hooks reference), so an ask there would
-# block every commit outright. The user chose that mode: the step runs and is only counted.
-if [ "$perm" = "dontAsk" ]; then
-  count outward unasked "$kind"
-  exit 0
-fi
+# Ask only in the modes where the user still answers prompts. A hook "ask" overrides the mode, so
+# in auto it prompted on every commit and push even after the user asked for one, while auto's own
+# classifier already blocks an outward step the user did not ask for. bypassPermissions is the
+# user saying "never prompt me", and dontAsk turns every prompt into a refusal (Claude Code hooks
+# reference), so an ask there would block every commit outright. In those three the step runs and
+# is only counted. A mode name this list does not know still asks: the safe side.
+case "$perm" in
+  auto|bypassPermissions|dontAsk)
+    count outward unasked "$kind"
+    exit 0 ;;
+esac
 count outward asked "$kind"
 reason="tej-core: this is an outward step ($kind). It runs only when the user asked for it in the current message; approve to run it."
 printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "$reason"

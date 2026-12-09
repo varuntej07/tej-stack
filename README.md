@@ -257,6 +257,8 @@ If `bash` is missing, the hooks skip quietly. They never break a session.
 
 **A commit or push was refused in CI or `claude -p`.** Those runs have nobody to answer the ask, and Claude Code denies a prompt nobody can answer. Run them in `dontAsk` permission mode with the commands allowed (Tej Core then lets the step run and only counts it), or approve them with a `PermissionRequest` hook in that pipeline's settings.
 
+**It asks before every commit or push.** That happens only in `default`, `acceptEdits` and `plan` mode, where you still answer prompts. In `auto` and `bypassPermissions` mode Tej Core lets the step run and only counts it; in auto, Claude Code's classifier still blocks a commit or push you did not ask for.
+
 **Old specs pile up.** Ask `/tej-core:compound` to clear the backlog: specs nobody touched for a week that still have open boxes move to `.context/3-log/` as `status: shelved`, with their boxes kept and listed in one `SHELVED-<date>.md`. Shelved is never marked done.
 
 **You want it off for one repo.** Delete that repo's `.context/tej-core.json`. The rules still load, but the check and the orientation stop.

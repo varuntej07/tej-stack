@@ -2,6 +2,11 @@
 
 All notable changes to Tej Stack. Versions follow semantic versioning; the current version lives in `VERSION`.
 
+## 0.12.1 (2026-12-08)
+
+- The Stop hook no longer blocks over specs a session never touched. Its "closed with open boxes" check read every spec in `.context/2-specs/` on every Stop, so one old spec marked done with an unticked box blocked every later session, even read-only ones. It now judges only specs edited since the session started, like the rest of the hook; old ones are `compound`'s backlog.
+- The outward-step hook no longer prompts in `auto` or `bypassPermissions` mode. A hook's ask overrides the permission mode, so in auto every commit and push stopped for a click even after the user asked for it, though auto's own classifier already blocks an outward step nobody asked for. It now asks only in `default`, `acceptEdits` and `plan` (and any mode it does not know); in auto, bypass and `dontAsk` the step runs and is counted as `outward unasked`.
+
 ## 0.12.0 (2026-11-19)
 
 - `x-ray` becomes `/tej-core:lld` and moves into Tej Core. Maps now read like an n8n workflow: each step is a shape that says what it is (start and finish pills, decision diamonds, a loop ring, data cylinders, files, AI circles, service clouds, safety shields, speech bubbles where a person is asked), lanes say who owns each step, loops run underneath on their own tracks, and sticky notes sit under the step they explain. Play walks the numbered path with a plain-words story card; clicking a step opens comes in, this step (plain words, code, settings, watch out, learn more) and goes out. The sidebar and both detail panes collapse.
