@@ -7,43 +7,38 @@ description: Fix a bug at its root across every repo in scope, covering the whol
 
 Bug report: the user's message.
 
-## Goal
+**Setup.** Read `.context/tej-core.json` (`repos`, `never_touch`) and
+`.claude/rules/project-workflow.md` (where this repo's evidence lives: logs, local databases,
+live stores, cloud logs; its suites and evals). If `.context/tej-core.json` is missing, say so in
+one line and offer `/tej-core:init` first.
 
-The whole class of the bug is gone at its root, in every repo that shares the cause, without
-touching the near-miss cases, and the user approved the fix before the diff. How you get there
-(where you look first, how you reproduce, what you probe) is yours to decide.
-
-## Done when
-
-- **A BUG spec** `.context/2-specs/BUG-<slug>.md` from `_TEMPLATE-bugfix.md`: the taxonomy of
-  the class (the reported example is one row), including the near misses where the fix MUST NOT
-  fire, and the root cause with file:line in each repo in `repos` that has it. Its claims rest
-  on real evidence (the sources `project-workflow.md` lists, counted per user and per platform)
-  and a reproduction recorded in the spec, never on source alone.
-- **Explained before any diff, then approved**: the plain first-person story (what you saw
-  break, how the path works, what went wrong, what you want to do), then the symptom, the root
-  cause with file:line, why it is wrong as a class, what should have been done, and the fix with
-  preserved and changed behavior.
-- **Fixed** for every must-fire row; the must-not rows are unchanged.
-- **Evidence on disk.** The suites and evals `project-workflow.md` lists ran; full output in
-  `.context/4-scratchpad/runs/` (or pasted in the spec) with exit codes.
-- **Evaluator PASSED** against the BUG spec and the receipt written (see the core rules).
-- **Reported honestly**: "fixed" only when the symptom was observed gone on the real surface,
-  otherwise "unverified" and why. A lessons-learnt line where `project-workflow.md` keeps them,
-  `status: closing`, `/tej-core:compound` run.
-
-## Boundaries
-
-- No diff before the approval.
-- No shims, feature flags, keyword lists over user text, silent catches, or retries on a
-  FastFail path.
-- A test is never written to diagnose. New regression tests only when the repo's test policy
-  allows them in this conversation; then the failing test comes first, its output in the spec.
-- Ask before builds or launches; the user verifies GUI behavior.
-
-## Where things are
-
-`.context/tej-core.json` (`repos`, `never_touch`), `.claude/rules/project-workflow.md`
-(evidence sources: logs, local databases, live stores, cloud logs; suites; evals; lessons-learnt
-file), the `CLAUDE.md` lookup table to `.context/1-docs/ARCH-*.md`. No `.context/tej-core.json`:
-say so in one line and offer `/tej-core:init`.
+1. **Evidence first.** Gather it from the sources `project-workflow.md` lists, counted the way it
+   says (per user, per platform). Never conclude from source alone.
+2. Read the subsystem's `.context/1-docs/ARCH-*.md` (lookup table in `CLAUDE.md`).
+3. Copy `.context/2-specs/_TEMPLATE-bugfix.md` to `.context/2-specs/BUG-<slug>.md`. The reported
+   example is a symptom, not the spec: enumerate the full taxonomy, including the near-miss cases
+   where the fix MUST NOT fire, and check every repo in `repos` for the same root cause
+   (file:line for each).
+4. Reproduce:
+   - Test policy allows new tests in this conversation: write the failing regression test FIRST
+     and paste its failing output into the spec.
+   - Otherwise (or when unsure): never write a test to diagnose. Reproduce by inspection (a
+     throwaway script against the real object, log lines, the existing suite) and record it.
+5. **STOP and explain before any diff.** Tell it the tej-core way: the plain first-person story
+   (what you saw break, how the path works, what went wrong, what you want to do), then the
+   symptom, the root cause with file:line, why it is wrong as a class, what should have been
+   done, and the proposed fix with preserved and changed behavior. Wait for approval.
+   Then fix the root cause for every "must fire" row. No shims, no feature flags, no keyword
+   lists over user text, no silent catches, no retry on a FastFail path. If two reasonable fixes
+   fail, stop and attack the premise instead of a third tweak.
+6. Run the existing suites for touched files and any eval `project-workflow.md` lists. Ask the
+   user before builds or launches; the user verifies GUI behavior. Send each run's full output
+   to `.context/4-scratchpad/runs/<name>.log` (first line `$ <command>`, last line
+   `exit=<code>`) and read only the lines you need.
+7. Invoke the `tej-core:evaluator` agent with the BUG spec path and the run logs (the first line
+   of `.context/4-scratchpad/.evaluator-running` holds the minutes you expect it to take while
+   it runs); loop until PASSED, then write the BUG spec path as the first line of
+   `.context/4-scratchpad/.evaluator-passed`; any later edit needs a fresh PASS.
+8. Say "fixed" only when the symptom was observed gone on the real surface; otherwise
+   "unverified" and why. Add a lessons-learnt line where `project-workflow.md` keeps them, set
+   `status: closing`, run `/tej-core:compound`.

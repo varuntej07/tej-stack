@@ -21,22 +21,6 @@ if [ -f "$HOME/.claude/tej-core/rules.md" ]; then
   cat "$HOME/.claude/tej-core/rules.md"
 fi
 
-# Coaching (step-by-step working habits) is for lower-tier models only: on frontier models the
-# same presets cost accuracy and money (Freehand, arXiv 2612.02442, sections 5.2 and Figure 5).
-# The model id comes from the hook input when Claude Code sends it; otherwise meter.py adds the
-# coaching on the first tool call, once it has seen the model in the transcript.
-model="$(printf '%s' "$input" | grep -m1 -oE '"model"[[:space:]]*:[[:space:]]*"[^"]*"' | cut -d'"' -f4)"
-if [ -n "$model" ] && [ -n "$TEJ_SESSION" ]; then
-  state="$tej_home/state/$TEJ_SESSION"
-  if bash "$here/coaching.sh" match "$model"; then
-    mkdir -p "$state" 2>/dev/null && : > "$state/coached"
-    echo
-    cat "$here/../rules/coaching.md"
-    count coaching loaded lower_tier
-  else
-    count coaching skipped frontier
-  fi
-fi
 # State folders are per session and tiny; drop the ones a week old in one call.
 find "$tej_home/state" -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} + 2>/dev/null
 

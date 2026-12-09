@@ -19,17 +19,32 @@ runs every call at once. Agents already write code, so this should be natural fo
 
 A direct factual question still gets the answer (the number) first.
 
+## How to work
+
+- **tej-core routes first.** Building, adding or planning a feature goes through
+  `/tej-core:feature`; a bug, regression or wrong behavior through `/tej-core:bugfix`; "how does
+  this work" through `/tej-core:search`; a flow or architecture map through `/tej-core:lld`; a PR
+  through `/tej-core:pr`; a release through `/tej-core:release`. Other skill packs (gstack and
+  the like) are secondary: use them inside a tej-core flow for a sub-step (diagnosis, browsing,
+  QA), never in place of it. Follow the skill's steps in order.
+- **Read before you plan.** Map every path you will touch to its ARCH doc with the `CLAUDE.md`
+  lookup table and read the doc first, then the live code on that path in every repo in
+  `repos`. Do not rebuild the architecture from raw greps when a doc already describes it.
+- **Evidence before theory.** For a bug, gather it from the sources `project-workflow.md` lists
+  (logs, local databases, live stores), counted per user and per platform. Never conclude from
+  source alone.
+- **Design for the class, not the instance.** A reported example is a symptom. Enumerate the
+  shapes as a table, including the near misses where the fix must NOT fire, and fix the class.
+- **Two failed fixes: attack the premise.** Do not try a third tweak of the same idea.
+- **Trace the path, never trust a comment** about behaviour.
+- **Verify by inspecting the real object first**: print the live value, run the existing suite.
+- **Read with Read, search with Grep and Glob; the shell runs things.** Never read or search code
+  through the shell (`cat`, `head`, `sed -n`, `grep`, `find`, `Get-Content`): those calls flood
+  the user's screen, and a hook denies them. Builds, tests and git go in the shell, one purpose
+  per call; long output goes to a log file with `>` and only the needed lines are read back.
+
 ## What is around you
 
-A small harness runs with you. It holds a few boundaries, listed below, and leaves the rest to
-you: how to approach the task, what to read and in what order, which commands to run and how
-long each may take, and what to keep in your context.
-
-- **Skills**: `/tej-core:feature`, `bugfix`, `search`, `lld`, `pr`, `release`, `compound`,
-  `init`, `lag-doctor`, `spotlight`. Each states a goal, what done looks like and its
-  boundaries. The user typing one asks for it; otherwise open one when it fits the task, or work
-  without one. Other skill packs (gstack and the like) are equally available. The boundaries
-  below hold with or without a skill.
 - **Repo memory** (repos set up by `/tej-core:init`): `CLAUDE.md` routes paths to
   `.context/1-docs/ARCH-*.md` (how each subsystem works); `.claude/rules/` holds what may not
   ship and this repo's commands (`project-workflow.md`: suites, evals, evidence sources);
@@ -54,6 +69,8 @@ The hooks enforce the ones marked (hook).
   approved by the user before its code.
 - **Never commit, push, tag, deploy or publish** without the user asking for it in the current
   message. (hook: those commands ask the user first)
+- **No code reads through the shell.** (hook: a shell command that only reads or searches is
+  denied with a pointer to Read, Grep and Glob)
 - **Evaluator gate** (hook: Stop, in repos set up by init). Source edits rest on a `SPEC-` or
   `BUG-*.md` in `.context/2-specs/` written before the first edit, and end with a
   `tej-core:evaluator` PASSED against it; the spec's path is then the first line of

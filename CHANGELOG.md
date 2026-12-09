@@ -2,6 +2,16 @@
 
 All notable changes to Tej Stack. Versions follow semantic versioning; the current version lives in `VERSION`.
 
+## 0.13.0 (2026-12-08)
+
+- New tej-stack skill `/reverse-engineer`: works out how an app, APK, IPA, Electron app, native binary, firmware image, web product, network capture or unknown file really works from the artifact. It asks for the target, the question and the authorization basis, routes by the file's real type, reads before it runs, labels every claim observed, derived or inferred, never treats a partial search as proof of absence, sends long tool output to a log instead of the screen, and closes every question as answered, partial or unresolved. Rebuilds are proven per behavior against the original with positive, negative and malformed fixtures. It uses the command-line tools on the machine, and REA's MCP tools when connected. Refuses cracking, DRM, license and anti-cheat bypass and copying proprietary code. Method inspired by REA (morluto/rea, MIT); not affiliated.
+- Tej Core no longer lets Claude flood your screen with shell reads. Counted over 24 aura-desktop sessions, 86% of code reads before 0.12 (and 98% in one feature session) went through chained `cd && grep | head; sed -n` shell commands, because Claude Code's auto mode invites them; 0.12 did not cause it and a rule alone would not stop it. The PreToolUse hook now denies a shell command that only reads or searches code and points Claude at Read, Grep and Glob, inside the same awk pass, so no extra process per call. Builds, tests, git, `sed -i` and anything redirected to a file still run. Seen live: a headless session told to run `grep | head; sed -n` was denied and answered with Grep and Read. Counted as `shell_read denied <word>`.
+- `docs/skills.md` and the README said "eight audit skills" with seven listed; now eight specialist skills plus the `tej` router.
+
+## 0.12.2 (2026-12-08)
+
+- Every model gets the working habits and the ordered skill steps again. 0.12.0 rewrote `feature` and `bugfix` as goal plus "done when" lists, said the order of work was the model's, and moved the habits (route through tej-core first, read the ARCH doc before the code, evidence before theory, design for the class, attack the premise after two failed fixes, trace the path) into `rules/coaching.md`, loaded only for lower-tier models. Frontier sessions then skipped the ARCH docs and rebuilt the architecture from long raw `grep | sed` chains. `feature` and `bugfix` are back to their numbered phases, `core.md` has its "How to work" section for every model, and the coaching split (`coaching.md`, `coaching-models`, `coaching.sh`) is gone. Kept from 0.12: run logs in `.context/4-scratchpad/runs/`, the model-set evaluator wait, the outward-step hook, the meter, the faster session start and `lld`.
+
 ## 0.12.1 (2026-12-08)
 
 - The Stop hook no longer blocks over specs a session never touched. Its "closed with open boxes" check read every spec in `.context/2-specs/` on every Stop, so one old spec marked done with an unticked box blocked every later session, even read-only ones. It now judges only specs edited since the session started, like the rest of the hook; old ones are `compound`'s backlog.

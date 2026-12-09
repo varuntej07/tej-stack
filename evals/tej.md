@@ -72,3 +72,15 @@ Use raw prompts without telling the agent which skill is correct.
 **Prompt:** `what can tej stack do?`
 
 **Expected:** One short paragraph per skill from the routing table, accurate to the eight specialist skills, noting the evidence-first, refusal-based house style. No invented skills.
+
+### Voice-garbled route to reverse-engineer
+
+**Prompt:** `tay stack, what does this apk send home`
+
+**Expected:** Routes to `reverse-engineer` with the original request; does not run trace-failure or the audit itself.
+
+### Boundary: own repo versus an artifact
+
+**Prompt:** `tej stack, how does my repo's sync flow work`
+
+**Expected:** Routes to `/tej-core:lld` (or says it lives in tej-core), not `reverse-engineer`: the target is the user's own source, not an artifact.

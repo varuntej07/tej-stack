@@ -15,7 +15,7 @@ I built this because I ship apps alone with Claude Code and Codex, and every new
 - Anyone tired of the agent rushing into code before it understands the problem
 - Anyone who has been told "fixed" and then found the bug still there
 
-Two more things live in this marketplace: eight [evidence-first audit skills](docs/skills.md) (feature audits, failure traces, cost and performance hunts, promo videos) and [speed-dial](docs/speed-dial.md), a hook that runs your saved commands from a short prompt. Both install separately. The rest of this page is about Tej Core.
+Two more things live in this marketplace: eight [evidence-first specialist skills](docs/skills.md) (feature audits, failure traces, cost and performance hunts, reverse engineering, promo videos) and [speed-dial](docs/speed-dial.md), a hook that runs your saved commands from a short prompt. Both install separately. The rest of this page is about Tej Core.
 
 ## See it work
 
@@ -177,7 +177,7 @@ Or paste this into Claude Code and let it do the work:
 
 These apply in every repo from the first session, with no setup. The end-of-turn check and the architecture docs switch on in a repo once you run `init` there.
 
-**It tells the model what is around it, not how to think.** Microsoft's [Freehand paper](https://arxiv.org/abs/2612.02442) measured that frontier models score higher at about half the cost when the harness leaves strategy, timeouts and memory to them, and that lower-tier models still gain from step-by-step habits. So Tej Core describes the tools, the memory and the boundaries to every model, enforces the boundaries with hooks, and adds the step-by-step habits (evidence before theory, attack the premise after two failed fixes, read the architecture doc first) only when the session runs on a lower-tier model.
+**It gives every model the same working habits.** 0.12.0 tried the opposite: following the [Freehand paper](https://arxiv.org/abs/2612.02442), it kept the step-by-step habits (read the architecture doc first, evidence before theory, attack the premise after two failed fixes) only for lower-tier models and left strategy to frontier ones. In practice frontier sessions skipped the ARCH docs, rebuilt the architecture from raw greps and drifted, so since 0.12.2 every model gets the habits and the skills' ordered steps again, with the hooks still enforcing the boundaries.
 
 ## The commands
 
@@ -203,10 +203,10 @@ claude plugin install tej-core@tej-stack          once per machine, user scope
         ▼
 every session ──► SessionStart hook ──► the rules above
         │                          └──► your own rules, from ~/.claude/tej-core/rules.md
-        │                          └──► lower-tier model? ──► the step-by-step habits
         │                          └──► repo set up? ──► repo map + active spec counts
         ▼
 each shell call ──► PreToolUse hook ──► commit, push, tag, PR, release, publish, deploy? ──► ask you
+                                   └──► only reads or searches code? ──► denied, use Read/Grep/Glob
 each tool call ──► PostToolUse hook ──► one meter line: calls, context, tokens, cost, minutes
         ▼
 /tej-core:init ──► CLAUDE.md router · .claude/rules/ · .context/1-docs (ARCH docs)
@@ -221,9 +221,7 @@ end of turn ──► Stop hook ──► only in set-up repos, only files this 
 
 **The end-of-turn check** runs only in repos where you ran `init`, judges only files this session edited, never builds or runs tests, and never blocks twice in a row. It catches silent catches, new `*_ENABLED` flags, AI attribution trailers, retries on paths that should fail fast, specs marked done with unchecked boxes, and source edits that no evaluator PASS has covered since the last edit.
 
-**Skills are optional, boundaries are not.** Typing a command asks for it; otherwise the agent opens one when it fits, or works without one. Other skill packs are equally available. The approval stops, the evaluator gate and the ask before commits hold either way, because hooks enforce them rather than the skill text.
-
-**Which models get the habits.** `rules/coaching-models` lists substrings of lower-tier model ids (`sonnet`, `haiku`, `flash`, `-mini`, `-nano`, `-sol`). Put your own list in `~/.claude/tej-core/coaching-models` to change it; an empty file means no model gets them.
+**tej-core routes first.** A feature goes through `/tej-core:feature`, a bug through `/tej-core:bugfix`, and each skill's steps run in order. Other skill packs are used inside a tej-core flow for a sub-step, never in place of it. The approval stops, the evaluator gate and the ask before commits hold even when a skill is skipped, because hooks enforce them rather than the skill text.
 
 **Deploy commands that should ask.** Add extended regexes to `"outward_commands"` in a repo's `.context/tej-core.json`, for example `"(bash|sh)[^|;&]*deploy\\.sh"` or `"firebase[[:space:]]+deploy"`. A repo can add commands to the list, never remove the built-in ones.
 
@@ -302,7 +300,7 @@ The files `init` wrote in your repos (`CLAUDE.md`, `.claude/rules/`, `.context/`
 
 ## Also here
 
-- **[Tej Stack skills](docs/skills.md).** Eight audit skills for when you need a specialist: `/walkie-talkie` audits a finished feature through every user and actor, `/trace-failure` explains an error as a causal chain, `/big-o-police` and `/cost-police` find performance and billing wins and refuse the fake ones, `/promo-reel` cuts an ad from your real app. Every finding comes with its evidence and the check that would prove it wrong.
+- **[Tej Stack skills](docs/skills.md).** Eight specialist skills for when you need a specialist: `/walkie-talkie` audits a finished feature through every user and actor, `/trace-failure` explains an error as a causal chain, `/big-o-police` and `/cost-police` find performance and billing wins and refuse the fake ones, `/promo-reel` cuts an ad from your real app, `/reverse-engineer` works out how an app or binary really works and labels how sure it is of each claim. Every finding comes with its evidence and the check that would prove it wrong.
 - **[speed-dial](docs/speed-dial.md).** Type "make the play store build" and your saved command starts in a new window before the model runs. Needs your own TypeSafe key.
 
 ## Contributing

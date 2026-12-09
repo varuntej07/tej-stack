@@ -1,6 +1,6 @@
 ---
 name: tej
-description: Router for the Tej Stack skill suite. Use when the user invokes Tej Stack without naming a specific skill, or asks which Tej Stack skill fits a task. Triggers on tej, tej stack, tejstack, use tej, run tej stack on this, and speech-to-text aliases like tay stack, taj stack, tedge stack, tage stack, or tej stack. Routes feature audits to walkie-talkie, failure explanations to trace-failure, duplication sweeps to abstraction-police, performance hunts to big-o-police, AI answer-engine visibility audits to get-cited (and requests to fix SEO and AEO end to end to tej-core spotlight), slow LLM responses and time to first token to tej-core lag-doctor, requests to map or diagram a flow, architecture, process, or concept to tej-core lld, API bills, token spend, surprise cloud bills, and infrastructure cost to cost-police, and app promo videos, ads, and store preview videos to promo-reel, then hands off to that skill rather than doing the work itself.
+description: Router for the Tej Stack skill suite. Use when the user invokes Tej Stack without naming a specific skill, or asks which Tej Stack skill fits a task. Triggers on tej, tej stack, tejstack, use tej, run tej stack on this, and speech-to-text aliases like tay stack, taj stack, tedge stack, tage stack, or tej stack. Routes feature audits to walkie-talkie, failure explanations to trace-failure, duplication sweeps to abstraction-police, performance hunts to big-o-police, AI answer-engine visibility audits to get-cited (and requests to fix SEO and AEO end to end to tej-core spotlight), slow LLM responses and time to first token to tej-core lag-doctor, requests to map or diagram a flow, architecture, process, or concept to tej-core lld, API bills, token spend, surprise cloud bills, and infrastructure cost to cost-police, app promo videos, ads, and store preview videos to promo-reel, and reverse engineering an app, binary, package, protocol or file to reverse-engineer, then hands off to that skill rather than doing the work itself.
 ---
 
 # Tej
@@ -23,6 +23,7 @@ Send the request to the right Tej Stack skill and hand off. Do not perform the u
 | Seeing how a file, repo flow, architecture, process, plan or concept works as a clickable n8n-style canvas; "lld", "x-ray this", "map this", "diagram this flow" | `/tej-core:lld` (tej-core plugin; if it is not installed, say the map lives in tej-core and give its install line) |
 | Money: an API or LLM bill that is too high, token spend, cost per user, a surprise Firebase or AWS bill, whether a bug or abuser could run up the bill, Terraform or infrastructure cost | `cost-police` |
 | A short promo video of the user's app: social ad, launch clip, App Store or Play preview video, landing-page hero loop | `promo-reel` |
+| How an app, APK, binary, package, web product, protocol or unknown file works from the artifact itself; decompile, inspect traffic, rebuild for interoperability | `reverse-engineer` |
 
 ## How to route
 

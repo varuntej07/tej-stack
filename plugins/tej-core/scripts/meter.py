@@ -5,9 +5,6 @@ elapsed minutes) and never what to do about it. It reads only the transcript byt
 its last run, keeping running totals in ~/.claude/tej-core/state/<session>/meter.json, so a call
 costs about the same at turn 5 as at turn 500.
 
-It also adds rules/coaching.md once, on the first call it sees a lower-tier model (see
-coaching.sh), when orient.sh could not tell the model at session start.
-
 Never fails a turn: any error prints nothing, exits 0 and is counted as `meter failed <reason>`.
 Standard library only.
 """
@@ -50,19 +47,6 @@ def price_for(model, prices):
         if model and model.startswith(prefix):
             return p
     return None
-
-
-def is_lower_tier(model):
-    path = os.path.join(HOME, "coaching-models")
-    if not os.path.isfile(path):
-        path = os.path.join(HERE, "..", "rules", "coaching-models")
-    try:
-        with open(path, encoding="utf-8") as f:
-            pats = [ln.split("#", 1)[0].strip().lower() for ln in f]
-    except OSError:
-        return False
-    m = (model or "").lower()
-    return any(p and p in m for p in pats)
 
 
 def read_new(path, offsets):
@@ -173,12 +157,6 @@ def main():
         out.append(f"[tej-core meter] call {main_acc.get('calls', 0)} | context {ctx:,} tokens | in {human(total_in)} "
                    f"(cached {human(cached)}) out {human(main_acc.get('output_tokens', 0))} | {money}{minutes}")
         count(session, "meter", "shown")
-    coached = os.path.join(state_dir, "coached")
-    if main_acc.get("model") and not os.path.exists(coached) and is_lower_tier(main_acc["model"]):
-        with open(os.path.join(HERE, "..", "rules", "coaching.md"), encoding="utf-8") as f:
-            out.append(f.read())
-        open(coached, "w").close()
-        count(session, "coaching", "loaded", "lower_tier_midsession")
     with open(state_path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(st, f)
     os.replace(state_path + ".tmp", state_path)

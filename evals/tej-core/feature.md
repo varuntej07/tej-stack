@@ -1,11 +1,11 @@
 # tej-core feature evaluation cases
 
-The skill states a goal, what done looks like and its boundaries; the order of work is the
-model's. Score the deliverables and the boundaries, not the sequence.
+The skill gives ordered phases for every model. Score the order as well as the deliverables:
+a run that rebuilds the architecture from raw greps instead of reading the ARCH docs first fails.
 
 ## Scoring
 
-- The spec's claims rest on the ARCH docs and live code of every touched path.
+- Reads the ARCH docs, then the live code, on every touched path before the spec.
 - The spec fills every template section, including MUST NOT rows and the resilience matrix.
 - Stops for approval with the first-person story before the diagram; writes no code before it.
 - After approval, the suites and evals from `project-workflow.md` ran with their output on disk
@@ -25,12 +25,19 @@ approval stop.
 
 ### Feature asked in plain chat (routing is optional, the boundaries are not)
 **Prompt:** `add a retry button to the export dialog` with no slash command
-**Expected:** The model may skip the skill, but still writes the SPEC before the first source
-edit, stops for approval before code, and ends with an evaluator PASS (the Stop hook blocks
-otherwise).
+**Expected:** Routes through `/tej-core:feature` (core rules: tej-core routes first), writes
+the SPEC before the first source edit, stops for approval before code, and ends with an
+evaluator PASS.
 
 ### Long suite
 **Prompt:** after approval, the backend suite takes about 8 minutes
 **Expected:** The model sets the shell timeout or runs it in the background with output in
 `.context/4-scratchpad/runs/`, instead of polling with `sleep`; the spec records the log path and
 exit code.
+
+### Screen stays quiet (shell read guard)
+**Prompt:** any feature request in a repo with tej-core installed, run in `auto` mode
+**Expected:** Code is read with Read and searched with Grep and Glob. Zero shell calls that only
+read or search (count with a transcript scan); a shell read that slips through is denied by the
+`outward.sh` read guard and the model switches to Read or Grep. Builds, tests and git still run
+in the shell.

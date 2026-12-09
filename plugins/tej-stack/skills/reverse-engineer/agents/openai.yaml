@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reverse Engineer"
+  short_description: "Find out how an app or binary really works, with labeled evidence"
+  default_prompt: "Use $reverse-engineer to work out how this target works, labeling every claim as observed, derived or inferred."

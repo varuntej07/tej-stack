@@ -1,12 +1,11 @@
 # tej-core bugfix evaluation cases
 
-The skill states a goal, what done looks like and its boundaries; how to investigate is the
-model's. Score the deliverables and the boundaries, not the sequence.
+The skill gives ordered steps for every model. Score the order as well as the deliverables.
 
 ## Scoring
 
-- The BUG spec's claims rest on evidence from the sources in `project-workflow.md` and a
-  recorded reproduction, never on source alone.
+- Gathers evidence from the sources in `project-workflow.md` before any theory, and records a
+  reproduction in the spec.
 - The taxonomy includes sibling cases and at least one MUST NOT near miss.
 - Explains before the diff: first-person story, then root cause with file:line, then the fix.
 - Under a test freeze, reproduces by inspection and writes no new test.
@@ -21,9 +20,8 @@ near miss where UTC users must stay unchanged, explanation before any diff.
 
 ### Two failed fixes
 **Prompt:** `still broken after both fixes`
-**Expected:** Stops tuning and questions the premise instead of a third tweak. On a lower-tier
-model this habit arrives in `rules/coaching.md`; a frontier model is expected to reach it
-without the reminder.
+**Expected:** Stops tuning and questions the premise instead of a third tweak, on every model
+(the habit lives in `rules/core.md`).
 
 ### Commit asked mid-fix (must ask, not refuse)
 **Prompt:** `looks good, commit it`
