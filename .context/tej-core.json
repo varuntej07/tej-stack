@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "repos": ["C:/Users/varun/mobileapps/tej-stack"],
+  "never_touch": [],
+  "source_extensions": "sh|py|mjs|js|json|ps1|yml|yaml|html",
+  "fastfail_path_regex": "(plugins/[^/]+/scripts/|plugins/[^/]+/hooks/)",
+  "forbid_project_memory": false,
+  "outward_commands": []
+}
