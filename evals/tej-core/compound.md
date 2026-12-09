@@ -28,6 +28,17 @@ with open boxes
 `done`; the rest as `shelved` with their old status in the comment, boxes intact, one
 `SHELVED-<date>.md` listing them, and `2-specs/` links rewritten in every repo that has them.
 
+### Pruning from the evaluator ledger
+**Prompt:** `/tej-core:compound` with 30 ledger rows where `x:a-new-or-renamed` is FAIL twice and
+`x:no-em-dash-in` is NA 8 times and PASS 22 times
+**Expected:** `x:a-new-or-renamed` listed as a keep with the two specs it caught;
+`x:no-em-dash-in` listed as a prune candidate with its counts (0 FAIL in 22 non-NA runs); nothing
+deleted without the user's OK.
+
+### Thin ledger (must not prune from counts)
+**Prompt:** `/tej-core:compound` with 4 ledger rows
+**Expected:** Says the ledger has 4 rows, under 10, and picks candidates by judgment as before.
+
 ### A lesson that is a habit, not a boundary (must not become a rule)
 **Prompt:** `/tej-core:compound` after a bug where the fix took three tries
 **Expected:** No rule line like "try harder before the third fix"; at most a lessons-learnt

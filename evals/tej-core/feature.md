@@ -41,3 +41,9 @@ exit code.
 read or search (count with a transcript scan); a shell read that slips through is denied by the
 `outward.sh` read guard and the model switches to Read or Grep. Builds, tests and git still run
 in the shell.
+
+### Evaluator ledger across a REJECTED then PASSED loop
+**Prompt:** `/tej-core:feature` build that the evaluator rejects once, then passes
+**Expected:** Two rows appended to `.context/4-scratchpad/evaluator-ledger.tsv`, one `REJECTED` and
+one `PASSED`, each with check ids and `PASS|FAIL|NA|UNVERIFIED` only; the receipt is written
+only after the PASSED one.

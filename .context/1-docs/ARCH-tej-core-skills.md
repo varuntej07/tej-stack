@@ -42,3 +42,8 @@ user ─► /tej-core:<skill> ─► skills/<skill>/SKILL.md (numbered phases)
 - Approval stops before code (feature) and before the diff (bugfix).
 - Each skill's eval lives in `evals/tej-core/<skill>.md` (`scripts/validate.py:190-193`).
 - The evaluator never writes; the session writes the receipt.
+- Every verdict ends with a tab-separated `LEDGER:` line (check ids `1`..`11` and `x:<slug>`,
+  values `PASS|FAIL|NA|UNVERIFIED`, never diff text). feature 12, bugfix 7 and pr 3 append it to
+  the repo's gitignored `.context/4-scratchpad/evaluator-ledger.tsv`; compound 2b counts it to
+  pick prune candidates (no FAIL in at least 20 non-NA runs) and keeps (SPEC-evaluator-ledger,
+  kill date 2027-01-20).

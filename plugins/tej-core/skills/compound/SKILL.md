@@ -24,7 +24,13 @@ Edit only harness files (`.context/`, `.claude/rules/`), never application sourc
    line added, name one existing line that is a candidate to go: a how-to habit rather than a
    boundary, a duplicate of another file, a rule a hook now enforces, or one tied to code that
    no longer exists. List the candidates for the user with file:line and the reason; delete
-   only with the user's OK.
+   only with the user's OK. Read `.context/4-scratchpad/evaluator-ledger.tsv` first (one row per
+   verdict: date, spec, verdict, `id=PASS|FAIL|NA|UNVERIFIED` pairs) and count per check id.
+   Core ids `1`..`11` belong to the plugin: report their counts only. For `x:` ids, a check with
+   no FAIL across at least 20 non-NA runs is a candidate, shown with its counts; one with FAILs
+   is a keep, shown with the specs it caught; an `x:` id whose slug matches no current line under
+   "Evaluator: extra checks" is "retired", not a candidate. Under 10 rows, say the ledger is too thin
+   and judge as before; report any `unparsed` rows by count.
 3. **In-flight audit.** Update `.context/2-specs/IN-FLIGHT-AUDIT.md` (shipped, uncommitted,
    pushed but undeployed, open, with dates).
 4. **Archive.** A spec whose acceptance boxes are all ticked moves to `.context/3-log/` with

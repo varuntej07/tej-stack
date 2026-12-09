@@ -66,7 +66,18 @@ Spec: <path>   Repos: <touched>
 Required fixes (REJECTED only), most severe first:
 1. file:line: what is wrong, which rule, what would pass.
 Unverified items (not failures, but tell the user): ...
+LEDGER: <YYYY-MM-DD>	<spec path>	<PASSED|REJECTED>	1=<R> 2=<R> ... 11=<R> x:<slug>=<R> ...
 ```
+
+The `LEDGER:` line is always the last line, tab-separated, so the session can append it to the
+repo's evaluator ledger and `compound` can count which checks ever catch anything. `<R>` is
+`PASS`, `FAIL`, `NA` or `UNVERIFIED`. Core checks keep their numbers; each extra check is
+`x:<slug>`: its first four whitespace-separated words, lowercased, every run of characters other
+than `a-z` and `0-9` turned into one `-`, then leading and trailing `-` trimmed (for example
+`` `SKILL.md` stays concise; detailed `` gives `x:skill-md-stays-concise-detailed`), so the id
+survives lines added above it. The table's 12, 13, ... numbering is for display only; the ledger
+uses the slug. Check ids and these
+values only: never diff text, code or prose.
 
 PASSED requires every check to be PASS or N/A, with only UNVERIFIED items listed for the user.
 Be adversarial: assume the implementation is wrong until the diff proves otherwise.

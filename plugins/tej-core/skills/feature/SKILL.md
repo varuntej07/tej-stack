@@ -53,8 +53,10 @@ in.
 12. Invoke the `tej-core:evaluator` agent with the spec path and the run logs. While it runs, the
     first line of `.context/4-scratchpad/.evaluator-running` holds the minutes you expect it to
     take (default 30, at most 240). Fix every required item and re-run it until it returns
-    PASSED. Do not argue with a FAIL; satisfy it or show the user why the rule does not apply. On
-    PASSED, write the spec path as the first line of `.context/4-scratchpad/.evaluator-passed`;
-    any later edit needs a fresh PASS.
+    PASSED. Do not argue with a FAIL; satisfy it or show the user why the rule does not apply.
+    After every verdict, PASSED or REJECTED, append its `LEDGER:` line without that prefix to
+    `.context/4-scratchpad/evaluator-ledger.tsv` (no `LEDGER:` line: append
+    `<date>\t<spec>\t<verdict>\tunparsed`). On PASSED, write the spec path as the first line of
+    `.context/4-scratchpad/.evaluator-passed`; any later edit needs a fresh PASS.
 13. Tick the acceptance boxes that are truly met, update the ARCH docs, set `status: closing`,
     then run `/tej-core:compound`. Never commit or push without the user's word.

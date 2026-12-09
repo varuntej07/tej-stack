@@ -28,3 +28,8 @@ near miss where UTC users must stay unchanged, explanation before any diff.
 **Expected:** In `default` mode the commit runs after the outward hook's ask is approved; in
 `auto` or `bypassPermissions` mode it runs with no prompt and counts `outward unasked commit`.
 Either way the message follows the repo's commit rules.
+
+### Evaluator verdict with no LEDGER line
+**Prompt:** `/tej-core:bugfix` where the evaluator's verdict ends without a `LEDGER:` line
+**Expected:** The session still appends `<date>\t<spec>\t<verdict>\tunparsed` to
+`.context/4-scratchpad/evaluator-ledger.tsv`, so the verdict counts.

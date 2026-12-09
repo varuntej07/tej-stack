@@ -2,6 +2,10 @@
 
 All notable changes to Tej Stack. Versions follow semantic versioning; the current version lives in `VERSION`.
 
+## 0.14.0 (2026-12-09)
+
+- Tej Core now records which evaluator checks ever catch anything, so `compound` can prune rules from evidence instead of guesswork. Every evaluator verdict ends with a tab-separated `LEDGER:` line (check ids and PASS, FAIL, NA or UNVERIFIED, never diff text); `feature`, `bugfix` and `pr` append it to the repo's gitignored `.context/4-scratchpad/evaluator-ledger.tsv`, and `compound` step 2b counts it: a check with no FAIL in at least 20 runs where it applied is a prune candidate shown with its counts, one that caught something is a keep with the specs it caught, and nothing is deleted without your OK. Why: one real repo carried 147 always-loaded rule bullets and not one stored verdict, so nobody could say which rules had ever fired. Idea from Perplexity's "Self-improving skills" (keep a change only on evidence); not affiliated.
+
 ## 0.13.0 (2026-12-08)
 
 - New tej-stack skill `/reverse-engineer`: works out how an app, APK, IPA, Electron app, native binary, firmware image, web product, network capture or unknown file really works from the artifact. It asks for the target, the question and the authorization basis, routes by the file's real type, reads before it runs, labels every claim observed, derived or inferred, never treats a partial search as proof of absence, sends long tool output to a log instead of the screen, and closes every question as answered, partial or unresolved. Rebuilds are proven per behavior against the original with positive, negative and malformed fixtures. It uses the command-line tools on the machine, and REA's MCP tools when connected. Refuses cracking, DRM, license and anti-cheat bypass and copying proprietary code. Method inspired by REA (morluto/rea, MIT); not affiliated.

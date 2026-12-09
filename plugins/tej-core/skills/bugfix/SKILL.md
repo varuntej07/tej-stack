@@ -38,7 +38,9 @@ one line and offer `/tej-core:init` first.
 7. Invoke the `tej-core:evaluator` agent with the BUG spec path and the run logs (the first line
    of `.context/4-scratchpad/.evaluator-running` holds the minutes you expect it to take while
    it runs); loop until PASSED, then write the BUG spec path as the first line of
-   `.context/4-scratchpad/.evaluator-passed`; any later edit needs a fresh PASS.
+   `.context/4-scratchpad/.evaluator-passed`; any later edit needs a fresh PASS. After every
+   verdict, append its `LEDGER:` line without that prefix to
+   `.context/4-scratchpad/evaluator-ledger.tsv` (none: `<date>\t<spec>\t<verdict>\tunparsed`).
 8. Say "fixed" only when the symptom was observed gone on the real surface; otherwise
    "unverified" and why. Add a lessons-learnt line where `project-workflow.md` keeps them, set
    `status: closing`, run `/tej-core:compound`.

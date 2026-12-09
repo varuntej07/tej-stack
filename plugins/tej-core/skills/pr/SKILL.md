@@ -17,7 +17,9 @@ Never push, open, or comment on a PR yourself; drafting only. The user pushes.
    "Generated with"). List violations; never rewrite history without the user.
 3. Invoke the `tej-core:evaluator` agent on the range (pass the spec path from
    `.context/2-specs/` if one exists) and review the changed files for duplicated or premature
-   abstractions. Any REJECTED item blocks the draft: report it and stop.
+   abstractions. Any REJECTED item blocks the draft: report it and stop. Either way, append the
+   verdict's `LEDGER:` line without that prefix to `.context/4-scratchpad/evaluator-ledger.tsv`
+   (none: `<date>\t<spec>\t<verdict>\tunparsed`).
 4. Draft `.context/4-scratchpad/PR-<branch>.md` following the PR template in
    `.claude/rules/git-pr-release.md`: summary and taxonomy, ASCII data-flow diff (before and
    after), latency and storage budget and resilience matrix, cross-repo contract sync with deploy
