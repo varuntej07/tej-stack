@@ -68,6 +68,12 @@ case "$input" in
     [ -f "$stamp" ] || touch "$stamp" ;;
   *) touch "$stamp" ;;
 esac
+# The same stamp per session: another session starting re-touches the repo stamp above, which
+# must not move this session's window (BUG-verify-cross-session-edits). Kept on resume and compact.
+if [ -n "$TEJ_SESSION" ]; then
+  sdir="$(sess_dir)"
+  mkdir -p "$sdir" 2>/dev/null && { [ -f "$sdir/start" ] || touch "$sdir/start" 2>/dev/null; }
+fi
 
 echo
 echo "tej-core orientation"

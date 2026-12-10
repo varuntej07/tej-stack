@@ -27,6 +27,27 @@ hook_session() {
   printf '%s' "$1" | grep -m1 -oE '"session_id"[[:space:]]*:[[:space:]]*"[^"]*"' | cut -d'"' -f4
 }
 
+# One spelling per file path, so a hook's `C:\Users\x\repo\a.rs` and git's `C:/Users/x/Repo/a.rs`
+# compare equal: lowercase, backslashes to `/`, Git Bash `/c/` to `c:/`, repeated `/` collapsed.
+# Builtins only (track.sh runs on every edit): sets NP. Bash 3.2 (macOS) has no ${p,,}, so it
+# lowercases with one tr there.
+norm_path_to() {
+  local p="$1"
+  if [ "${BASH_VERSINFO[0]:-3}" -ge 4 ]; then p="${p,,}"; else p="$(printf '%s' "$p" | tr 'A-Z' 'a-z')"; fi
+  p="${p//\\//}"
+  while [[ $p == *//* ]]; do p="${p//\/\//\/}"; done
+  [[ $p =~ ^/([a-z])/(.*)$ ]] && p="${BASH_REMATCH[1]}:/${BASH_REMATCH[2]}"
+  NP="$p"
+}
+norm_path() { norm_path_to "$1"; printf '%s\n' "$NP"; }
+
+# The per-repo receipt stamp name: one file per repo, so a PASS written in another repo of the
+# same session never times this repo's edits. Sets RK from a normalized repo root.
+receipt_key_to() { RK="receipt.${1//[^a-z0-9]/_}"; }
+
+# This session's own state folder (edited paths, start stamp, per-repo receipt times).
+sess_dir() { printf '%s/state/%s' "$tej_home" "${TEJ_SESSION:-none}"; }
+
 cfg_find() {
   # $1 = repo root. Sets cfg_file when the repo was initialized.
   cfg_file=""

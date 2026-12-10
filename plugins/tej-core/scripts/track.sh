@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# PostToolUse on Edit|Write|MultiEdit|NotebookEdit: remember which files THIS session edited, so
+# verify.sh can tell its own edits from a parallel session's in the same repo
+# (BUG-verify-cross-session-edits). A write to a repo's `.evaluator-passed` also stamps this
+# session's receipt time for THAT repo, so another session's PASS, or a PASS in another repo,
+# never marks this session's edits as reviewed.
+# Runs on every edit, so bash builtins only: one bash process, no child on bash 4+ (one `tr` on
+# macOS bash 3.2, one `mkdir` per session). No counter per call. Exit 0 on any failure.
+input="$(cat 2>/dev/null)"
+. "${BASH_SOURCE%/*}/config.sh" 2>/dev/null || exit 0
+[[ $input =~ \"session_id\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]] || exit 0
+TEJ_SESSION="${BASH_REMATCH[1]}"
+[[ $input =~ \"(file_path|notebook_path)\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]] || exit 0
+norm_path_to "${BASH_REMATCH[2]}"
+dir="$tej_home/state/$TEJ_SESSION"
+[ -d "$dir" ] || mkdir -p "$dir" 2>/dev/null || exit 0
+printf '%s\n' "$NP" >> "$dir/edited" 2>/dev/null
+case "$NP" in
+  */.context/4-scratchpad/.evaluator-passed)
+    receipt_key_to "${NP%/.context/4-scratchpad/.evaluator-passed}"
+    : > "$dir/$RK" 2>/dev/null ;;
+esac
+exit 0

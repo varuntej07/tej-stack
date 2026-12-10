@@ -3,7 +3,8 @@
 # Read-only and fast: never builds, never runs tests.
 # Runs only in repos set up by /tej-core:init, and judges only files modified since orient.sh
 # stamped the session, so pre-existing uncommitted work never blocks a session that did not
-# touch it, and a repo that never opted in is never blocked at all.
+# touch it, and a repo that never opted in is never blocked at all. Files a parallel session
+# edited (track.sh) are left to that session.
 input="$(cat 2>/dev/null)"
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/config.sh"
@@ -15,6 +16,10 @@ cd "$root" || exit 0
 cfg_find "$root" || exit 0
 stamp=".context/4-scratchpad/.session-start"
 [ -f "$stamp" ] || exit 0
+# This session's own window, edits and receipt time (track.sh, orient.sh). A session started
+# before these existed keeps the repo-wide stamp and receipt (BUG-verify-cross-session-edits).
+sdir="$(sess_dir)"
+[ -n "$TEJ_SESSION" ] && [ -f "$sdir/start" ] && stamp="$sdir/start"
 
 exts="$(cfg_str source_extensions)"
 [ -z "$exts" ] && exts='py|rs|ts|tsx|js|jsx|go|java|kt|swift|dart|rb|cs'
@@ -27,6 +32,26 @@ add() { problems="${problems}  - $1"$'\n'; kinds="${kinds} ${2:-other}"; }
 changed="$( { git diff --name-only HEAD 2>/dev/null; git ls-files --others --exclude-standard 2>/dev/null; } \
   | grep -E "\.($exts)\$" | sort -u \
   | while IFS= read -r f; do [ -f "$f" ] && [ "$f" -nt "$stamp" ] && printf '%s\n' "$f"; done )"
+
+# A file another session edited with Edit/Write since this one started, and this one did not, is
+# that session's to judge. Shell edits leave no record, so anything else still counts here.
+others="$(find "$tej_home/state" -mindepth 2 -maxdepth 2 -name edited -newer "$stamp" 2>/dev/null \
+  | grep -vF "$sdir/edited")"
+if [ -n "$changed" ] && [ -n "$others" ]; then
+  nroot="$(norm_path "$root")"
+  mine="$( [ -f "$sdir/edited" ] && cat "$sdir/edited" 2>/dev/null )"
+  theirs="$(printf '%s\n' "$others" | while IFS= read -r o; do cat "$o" 2>/dev/null; done)"
+  kept="$(printf '%s\n' "$changed" | while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    n="$nroot/$(norm_path "$f")"
+    if printf '%s\n' "$theirs" | grep -qxF "$n" && ! printf '%s\n' "$mine" | grep -qxF "$n"; then
+      continue
+    fi
+    printf '%s\n' "$f"
+  done)"
+  [ "$kept" != "$changed" ] && count verify skipped other_session
+  changed="$kept"
+fi
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
@@ -80,9 +105,26 @@ if [ -n "$changed" ] && [ -f "$running" ] && [ -n "$(find "$running" -mmin -"$wa
 fi
 if [ -n "$changed" ] && [ -z "$in_flight" ]; then
   if [ ! -f "$receipt" ]; then
-    add "source files changed this session but tej-core:evaluator has not PASSED. Write or name the SPEC-/BUG-*.md for this work, run the evaluator until PASSED, then write that spec's path as the first line of $receipt" evaluator_missing
+    add "source files changed this session ($(printf '%s\n' "$changed" | head -3 | paste -sd, - | sed 's/,/, /g')) but tej-core:evaluator has not PASSED. Write or name the SPEC-/BUG-*.md for this work, run the evaluator until PASSED, then write that spec's path as the first line of $receipt" evaluator_missing
   else
-    stale="$(while IFS= read -r f; do [ -n "$f" ] && [ "$f" -nt "$receipt" ] && printf '%s\n' "$f"; done <<< "$changed" | head -3 | paste -sd, - | sed 's/,/, /g')"
+    # Whose PASS is the shared receipt? This session's own stamp for this repo (track.sh) wins.
+    # Without one, in a session that has its own state, the shared file counts only when no other
+    # session's stamp for this repo is as new as it: if one is, the last PASS here was theirs, and
+    # it must not mark this session's edits as reviewed. A session from before 0.14.1 keeps the
+    # shared file as before.
+    passed_at="$receipt"
+    receipt_key_to "$(norm_path "$root")"
+    if [ -f "$sdir/$RK" ]; then
+      passed_at="$sdir/$RK"
+    elif [ "$stamp" = "$sdir/start" ]; then
+      for o in "$tej_home"/state/*/"$RK"; do
+        [ -f "$o" ] && [ "$o" != "$sdir/$RK" ] && ! [ "$receipt" -nt "$o" ] && passed_at=""
+      done
+    fi
+    if [ -z "$passed_at" ]; then
+      add "the last evaluator PASS here ($receipt) was another session's, and this session's source edits ($(printf '%s\n' "$changed" | head -3 | paste -sd, - | sed 's/,/, /g')) have none of their own: run tej-core:evaluator until PASSED, then write the spec path as the first line of $receipt" evaluator_missing
+    fi
+    stale="$([ -n "$passed_at" ] && while IFS= read -r f; do [ -n "$f" ] && [ "$f" -nt "$passed_at" ] && printf '%s\n' "$f"; done <<< "$changed" | head -3 | paste -sd, - | sed 's/,/, /g')"
     [ -n "$stale" ] && add "edited after the last evaluator PASS ($stale): re-run tej-core:evaluator until PASSED, then rewrite $receipt" evaluator_stale
     spec="$(head -n1 "$receipt" | tr -d '\r')"
     if [ -z "$spec" ]; then

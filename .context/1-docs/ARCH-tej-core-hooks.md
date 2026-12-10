@@ -13,6 +13,7 @@ SessionStart ─► scripts/orient.sh (10 s) ─► stdout = session context
 PreToolUse  (Bash|PowerShell) ─► scripts/outward.sh pre  ─► "deny" for read-only shell commands (read guard)
                                                           ─► "ask" JSON for commit/push/tag/pr/release/publish
 PostToolUse (Bash|PowerShell) ─► scripts/outward.sh post ─► counter "ran"
+PostToolUse (Edit|Write|MultiEdit|NotebookEdit) ─► scripts/track.sh ─► state/<session>/edited, receipt
 PostToolUse (all)             ─► scripts/meter.sh ─► meter.py ─► "[tej-core meter]" additionalContext
 Stop ─► scripts/verify.sh (60 s) ─► exit 2 + reasons, or exit 0
 All ─► scripts/config.sh: count() ─► ~/.claude/tej-core/counters.tsv
@@ -67,3 +68,14 @@ All ─► scripts/config.sh: count() ─► ~/.claude/tej-core/counters.tsv
   provider paths (BUG-shell-read-flood.md taxonomy, `runs/shell-read-guard.log`, 38 cases).
 - Rules go to every model; no per-model-tier rule split (reverted in 0.12.2).
 - MUST NOT: verify must not fire on a spec untouched this session (`verify.sh:98-102`).
+- Parallel sessions in one repo (BUG-verify-cross-session-edits): `track.sh` logs each Edit/Write
+  path (normalized by `config.sh` `norm_path_to`, builtins only) to `state/<session>/edited`, and
+  a write to a repo's `.evaluator-passed` stamps `state/<session>/receipt.<repo key>`; one bash per
+  edit, under 90 ms measured. `orient.sh` writes `state/<session>/start`. `verify.sh` judges from
+  that start, drops a file another session's `edited` (newer than this start) lists and this
+  one's does not (`verify skipped other_session`), and times the PASS from this session's stamp
+  for this repo; with none, a shared receipt another session stamped at least as recently is
+  theirs (`evaluator_missing`). MUST NOT: block on another session's Edit/Write; let another
+  session's PASS, or a PASS in another repo, release this one's edits. Still shared, by design: a
+  shell-written receipt, a shell edit to a file another session edited with Edit, and a session
+  started before 0.14.1 (repo stamp). The 7-day sweep reads folder mtime.

@@ -2,6 +2,10 @@
 
 All notable changes to Tej Stack. Versions follow semantic versioning; the current version lives in `VERSION`.
 
+## 0.14.1 (2026-12-09)
+
+- The Stop gate no longer blocks a session on another session's edits. With two Claude sessions in one repo, each was blocked for files only the other had edited, because "this session's edits" meant any dirty file saved since it started; on 2026-12-09 one session was blocked three times for a parallel dictation fix it never touched. Worse, both shared one `.evaluator-passed`, so one session's PASS marked the other's unreviewed edits as reviewed. A new PostToolUse hook (`track.sh`, Edit, Write, MultiEdit, NotebookEdit; bash builtins only, under 90 ms per edit) records each session's own edits and its own PASS time per repo under `~/.claude/tej-core/state/<session>/`. The gate leaves another session's files to it (counted `verify skipped other_session`), and a PASS written by another session or in another repo no longer releases this session's edits. Not covered, because no tool records them: edits and receipts written through the shell. The "not PASSED" message now names the files.
+
 ## 0.14.0 (2026-12-09)
 
 - Tej Core now records which evaluator checks ever catch anything, so `compound` can prune rules from evidence instead of guesswork. Every evaluator verdict ends with a tab-separated `LEDGER:` line (check ids and PASS, FAIL, NA or UNVERIFIED, never diff text); `feature`, `bugfix` and `pr` append it to the repo's gitignored `.context/4-scratchpad/evaluator-ledger.tsv`, and `compound` step 2b counts it: a check with no FAIL in at least 20 runs where it applied is a prune candidate shown with its counts, one that caught something is a keep with the specs it caught, and nothing is deleted without your OK. Why: one real repo carried 147 always-loaded rule bullets and not one stored verdict, so nobody could say which rules had ever fired. Idea from Perplexity's "Self-improving skills" (keep a change only on evidence); not affiliated.
