@@ -24,6 +24,10 @@ fi
 # State folders are per session and tiny; drop the ones a week old in one call.
 find "$tej_home/state" -mindepth 1 -maxdepth 1 -type d -mtime +7 -exec rm -rf {} + 2>/dev/null
 
+# Newer tej-stack release: ask once, update on the user's word (update.sh, SPEC-update-prompt).
+# Per machine, so it runs before the repo checks. Cost and process count: update.sh header.
+. "$here/update.sh" 2>/dev/null && upd_orient "$input"
+
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 

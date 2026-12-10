@@ -5,7 +5,7 @@ description: Work out how an app, binary, package, web product, protocol or file
 
 # Reverse Engineer
 
-> **Update check (run silently first):** run `bash "<this skill's directory>/../../bin/check-update.sh"` and read its single `TEJ_STACK:` status line. If it reports `UPGRADE_AVAILABLE`, tell the user once, in one line, that a newer Tej Stack is available and they can upgrade with `/plugin update tej-stack@tej-stack`, then continue. On `UP_TO_DATE` or `CHECK_SKIPPED`, or if the script is missing or errors, say nothing and continue.
+> **Update check (run silently first):** run `bash "<this skill's directory>/../../bin/check-update.sh"` and read its single `TEJ_STACK:` status line. If it reports `UPGRADE_AVAILABLE`, tell the user once, in one line, that a newer Tej Stack is available and they can upgrade with `claude plugin marketplace update tej-stack; claude plugin update tej-stack@tej-stack` and then `/reload-plugins`, then continue. On `UP_TO_DATE` or `CHECK_SKIPPED`, or if the script is missing or errors, say nothing and continue.
 
 Find out how something works from the thing itself, and say exactly how sure you are of each
 part. The method comes first, the tools second: any tool that reads the artifact will do.

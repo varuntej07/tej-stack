@@ -89,6 +89,14 @@ receipt=".context/4-scratchpad/.evaluator-passed"
 # the session wrote on its first line: the model knows how big the diff is, so it sets the wait.
 # Missing or unreadable: 30. Capped at 240 so a stale marker cannot hold the gate open for long.
 running=".context/4-scratchpad/.evaluator-running"
+# The model's marker is easy to forget on a re-run: 40 of 54 stale blocks on 2026-12-09/10 hit while
+# the session's own evaluator was running. track.sh stamps this session's evaluator launches from the
+# Agent tool call itself, and the newer of the two counts (BUG-verify-blocks-inflight-rerun).
+launched="$sdir/evaluator-launched"
+since="$running"; via=marker
+if [ -n "$TEJ_SESSION" ] && [ -f "$launched" ] && { [ ! -f "$running" ] || [ "$launched" -nt "$running" ]; }; then
+  since="$launched"; via=launch
+fi
 in_flight=""
 wait_min=30
 if [ -f "$running" ]; then
@@ -97,10 +105,10 @@ if [ -f "$running" ]; then
     wait_min="$declared"; [ "$wait_min" -gt 240 ] && wait_min=240
   fi
 fi
-if [ -n "$changed" ] && [ -f "$running" ] && [ -n "$(find "$running" -mmin -"$wait_min" 2>/dev/null)" ]; then
+if [ -n "$changed" ] && [ -f "$since" ] && [ -n "$(find "$since" -mmin -"$wait_min" 2>/dev/null)" ]; then
   in_flight=1
   while IFS= read -r f; do
-    [ -n "$f" ] && [ "$f" -nt "$running" ] && in_flight=""
+    [ -n "$f" ] && [ "$f" -nt "$since" ] && in_flight=""
   done <<< "$changed"
 fi
 if [ -n "$changed" ] && [ -z "$in_flight" ]; then
@@ -134,7 +142,7 @@ if [ -n "$changed" ] && [ -z "$in_flight" ]; then
     fi
   fi
 elif [ -n "$changed" ]; then
-  count evaluator waiting "${wait_min}min"
+  count evaluator waiting "${wait_min}min $via"
 fi
 
 # Only specs this session edited: a spec closed in an earlier session is compound's backlog, and

@@ -28,8 +28,11 @@ evals/<skill>.md  ── prompts + expected behavior, run by hand
    `bin/check-update.sh` silently (`tej/SKILL.md:8`), then matches the routing table
    (`tej/SKILL.md:12-26`) and hands off without doing the work (`:10`, `:30-33`).
 3. `check-update.sh` reads the local version from `.claude-plugin/plugin.json` (`:17-22`), reuses
-   a cached remote version under 24 h (`:31-40`), else fetches `VERSION` from GitHub (`:11`), and
-   prints exactly one `TEJ_STACK:` line (`:4-7`).
+   a cached remote version under 24 h (`:33-46`), else fetches `VERSION` from GitHub (`:11`), and
+   prints exactly one `TEJ_STACK:` line (`:4-7`). A cached `failed:<reason>` (written by tej-core
+   `update.sh`) is refetched, never reused. The user's answer to tej-core's update question applies
+   here too: `update-mode` `never` or `always` prints `CHECK_SKIPPED disabled|auto_update`, a
+   snoozed version prints `CHECK_SKIPPED snoozed` (SPEC-update-prompt).
 4. The chosen skill's `SKILL.md` runs; it links into its own `references/` (links must resolve
    inside the plugin, `scripts/validate.py:168-171`).
 5. Installers copy every skill folder into `~/.claude/skills/<name>` or `~/.codex/skills/<name>`

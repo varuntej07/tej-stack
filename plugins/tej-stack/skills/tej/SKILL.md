@@ -5,7 +5,7 @@ description: Router for the Tej Stack skill suite. Use when the user invokes Tej
 
 # Tej
 
-> **Update check (run silently first):** run `bash "<this skill's directory>/../../bin/check-update.sh"` and read its single `TEJ_STACK:` status line. If it reports `UPGRADE_AVAILABLE`, tell the user once, in one line, that a newer Tej Stack is available and they can upgrade with `/plugin update tej-stack@tej-stack` (changes listed in the repo's CHANGELOG.md), then continue routing normally. On `UP_TO_DATE` or `CHECK_SKIPPED`, or if the script is missing or errors, say nothing and continue. The check must never block, delay, or fail the task.
+> **Update check (run silently first):** run `bash "<this skill's directory>/../../bin/check-update.sh"` and read its single `TEJ_STACK:` status line. If it reports `UPGRADE_AVAILABLE`, tell the user once, in one line, that a newer Tej Stack is available and they can upgrade with `claude plugin marketplace update tej-stack; claude plugin update tej-stack@tej-stack` and then `/reload-plugins` (changes listed in the repo's CHANGELOG.md), then continue routing normally. On `UP_TO_DATE` or `CHECK_SKIPPED`, or if the script is missing or errors, say nothing and continue. The check must never block, delay, or fail the task.
 
 Send the request to the right Tej Stack skill and hand off. Do not perform the underlying audit here; this skill exists so a vague or voice-dictated invocation still lands on the right specialist.
 

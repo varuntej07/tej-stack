@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# PostToolUse on Edit|Write|MultiEdit|NotebookEdit: remember which files THIS session edited, so
+# PostToolUse on Edit|Write|MultiEdit|NotebookEdit|Agent|Task. An evaluator launch stamps
+# state/<session>/evaluator-launched (verify.sh's in-flight check). An edit: remember which files THIS session edited, so
 # verify.sh can tell its own edits from a parallel session's in the same repo
 # (BUG-verify-cross-session-edits). A write to a repo's `.evaluator-passed` also stamps this
 # session's receipt time for THAT repo, so another session's PASS, or a PASS in another repo,
@@ -10,6 +11,18 @@ input="$(cat 2>/dev/null)"
 . "${BASH_SOURCE%/*}/config.sh" 2>/dev/null || exit 0
 [[ $input =~ \"session_id\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]] || exit 0
 TEJ_SESSION="${BASH_REMATCH[1]}"
+# An evaluator launch (Agent/Task): stamp it, so verify.sh knows a review is in flight without
+# relying on the model to rewrite .evaluator-running (BUG-verify-blocks-inflight-rerun). The
+# subagent_type field is structural; a quoted name inside the prompt is escaped and never matches.
+if [[ $input =~ \"subagent_type\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]]; then
+  case "${BASH_REMATCH[1]}" in
+    evaluator|*:evaluator)
+      dir="$tej_home/state/$TEJ_SESSION"
+      [ -d "$dir" ] || mkdir -p "$dir" 2>/dev/null || exit 0
+      : > "$dir/evaluator-launched" 2>/dev/null ;;
+  esac
+  exit 0
+fi
 [[ $input =~ \"(file_path|notebook_path)\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]] || exit 0
 norm_path_to "${BASH_REMATCH[2]}"
 dir="$tej_home/state/$TEJ_SESSION"

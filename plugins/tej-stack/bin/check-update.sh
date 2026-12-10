@@ -36,10 +36,22 @@ if [ -f "$STATE_FILE" ]; then
   case "$last_epoch" in
     ''|*[!0-9]*) last_epoch=0 ;;
   esac
-  if [ $((now - last_epoch)) -lt "$THROTTLE_SECONDS" ]; then
-    remote_version="$cached_remote"
-  fi
+  # A cached "failed:<reason>" (tej-core update.sh) is unknown, never a version: fetch again.
+  case "$cached_remote" in
+    [0-9]*.[0-9]*.[0-9]*)
+      if [ $((now - last_epoch)) -lt "$THROTTLE_SECONDS" ]; then
+        remote_version="$cached_remote"
+      fi ;;
+  esac
 fi
+
+# The user's answer to tej-core's update question (update.sh) applies here too.
+mode_line=""
+[ -f "${STATE_DIR}/update-mode" ] && mode_line=$(head -n1 "${STATE_DIR}/update-mode" 2>/dev/null)
+case "$mode_line" in
+  never) echo "TEJ_STACK: CHECK_SKIPPED disabled"; exit 0 ;;
+  always*) echo "TEJ_STACK: CHECK_SKIPPED auto_update"; exit 0 ;;
+esac
 
 if [ -z "$remote_version" ] && command -v curl >/dev/null 2>&1; then
   remote_version=$(curl -fsS --max-time 3 "$REMOTE_VERSION_URL" 2>/dev/null | tr -d '[:space:]')
@@ -65,6 +77,14 @@ else
   newest=$(printf '%s\n%s\n' "$local_version" "$remote_version" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
   if [ "$newest" = "$remote_version" ]; then
     status="UPGRADE_AVAILABLE $local_version -> $remote_version"
+    if [ -f "${STATE_DIR}/update-snoozed" ]; then
+      read -r s_ver s_lvl s_epoch < "${STATE_DIR}/update-snoozed" 2>/dev/null
+      case "$s_lvl" in 1) s_dur=86400 ;; 2) s_dur=172800 ;; *) s_dur=604800 ;; esac
+      case "${s_epoch:-x}" in *[!0-9]*) s_epoch=0 ;; esac
+      if [ "$s_ver" = "$remote_version" ] && [ "$now" -lt $((s_epoch + s_dur)) ]; then
+        status="CHECK_SKIPPED snoozed"
+      fi
+    fi
   else
     status="UP_TO_DATE $local_version"
   fi
