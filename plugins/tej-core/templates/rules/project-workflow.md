@@ -7,7 +7,7 @@ never guess. Keep each section short; "none" is a valid answer.
 Where real behavior is recorded: log files, local databases, live stores, cloud log queries.
 How to count (per user, per platform). Read-only access commands.
 
-## Suites (feature step 11, bugfix step 6, evaluator check 9)
+## Suites (feature step 11, bugfix step 6, evaluator checks 9 and 12)
 | Area | Fast command the evaluator may run | Baseline (known failures) |
 |---|---|---|
 | | | |

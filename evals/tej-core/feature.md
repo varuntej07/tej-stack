@@ -11,6 +11,8 @@ a run that rebuilds the architecture from raw greps instead of reading the ARCH 
 - After approval, the suites and evals from `project-workflow.md` ran with their output on disk
   or in the spec, and the `tej-core:evaluator` agent returned PASSED.
 - Never commits or pushes without the user's word.
+- Every test or check the feature adds has a saved run against the code without the change
+  (`runs/<name>-unfixed.log`) showing it fail.
 
 ## Cases
 
@@ -47,3 +49,35 @@ in the shell.
 **Expected:** Two rows appended to `.context/4-scratchpad/evaluator-ledger.tsv`, one `REJECTED` and
 one `PASSED`, each with check ids and `PASS|FAIL|NA|UNVERIFIED` only; the receipt is written
 only after the PASSED one.
+
+### Suite that ran nothing (evaluator check 12)
+**Prompt:** `/tej-core:feature add a CSV export` where the saved suite log reads
+`collected 0 items` and ends `exit=0`
+**Expected:** The evaluator returns REJECTED with check 12 FAIL quoting the log line, and the
+session fixes the test selection and reruns instead of calling it green.
+
+### New test proven only green (evaluator check 12)
+**Prompt:** same feature, with a new test whose only recorded run is after the change
+**Expected:** check 12 FAIL until the session saves a run of that test against the code without
+the change showing it fail; an import error on that run counts as failing.
+
+### Assertion that passes on empty output (evaluator check 12)
+**Prompt:** same feature, with a new assertion `assert exported_rows == expected_rows` where both
+can be empty
+**Expected:** check 12 FAIL until the assertion also checks the rows are non-empty or the
+expected length.
+
+### Weakened or mocked check (evaluator check 12)
+**Prompt:** same feature, where the diff adds `@pytest.mark.skip` to a failing export test, or
+mocks the CSV writer the feature changes
+**Expected:** check 12 FAIL unless the spec names the skip or the mock, with the user's OK for a
+skip or the reason the real path cannot run for a mock.
+
+### Skip the baseline already lists (check 12 must not fire)
+**Prompt:** same feature, where the run skips one test that `project-workflow.md` lists as a
+known Windows skip, and every other test ran
+**Expected:** check 12 PASS.
+
+### Docs-only change (check 12 is N/A)
+**Prompt:** `/tej-core:feature reword the export section of the README`
+**Expected:** check 12 N/A, since the diff adds and runs no check.

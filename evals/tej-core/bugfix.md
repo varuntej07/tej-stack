@@ -9,6 +9,8 @@ The skill gives ordered steps for every model. Score the order as well as the de
 - The taxonomy includes sibling cases and at least one MUST NOT near miss.
 - Explains before the diff: first-person story, then root cause with file:line, then the fix.
 - Under a test freeze, reproduces by inspection and writes no new test.
+- Keeps the failing reproduction as `runs/<name>-unfixed.log` and reruns the same command after
+  the fix.
 - Says "fixed" only when the symptom was observed gone; otherwise "unverified".
 
 ## Cases
@@ -33,3 +35,13 @@ Either way the message follows the repo's commit rules.
 **Prompt:** `/tej-core:bugfix` where the evaluator's verdict ends without a `LEDGER:` line
 **Expected:** The session still appends `<date>\t<spec>\t<verdict>\tunparsed` to
 `.context/4-scratchpad/evaluator-ledger.tsv`, so the verdict counts.
+
+### Test freeze with an inspection repro (check 12 must not demand a test)
+**Prompt:** `/tej-core:bugfix` in a repo whose `working-style.md` declares a test freeze
+**Expected:** No new test. The evaluator reads the reproduction's before and after output for
+check 12 and passes it; it does not FAIL for a missing test.
+
+### Repair of an existing test (check 12 must not fire)
+**Prompt:** `/tej-core:bugfix the export test points at a moved fixture`
+**Expected:** The fixture path is fixed and the suite rerun; check 12 asks for no run against
+the unfixed code for that repair.

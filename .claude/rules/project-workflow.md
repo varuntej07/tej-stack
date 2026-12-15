@@ -10,7 +10,7 @@
   `echo '{"session_id":"smoke","source":"startup"}' | bash plugins/tej-core/scripts/orient.sh`.
 - CI: `gh run list --workflow validate.yml` for the Ubuntu and Windows runs.
 
-## Suites (feature step 11, bugfix step 6, evaluator check 9)
+## Suites (feature step 11, bugfix step 6, evaluator checks 9 and 12)
 | Area | Fast command the evaluator may run | Baseline (known failures) |
 |---|---|---|
 | Whole repo: manifests, versions, skills, links, evals, shared references | `python scripts/validate.py` | none |
