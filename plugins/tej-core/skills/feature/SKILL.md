@@ -44,7 +44,10 @@ in.
    side first when a contract moves. No formatters, no feature flags, no shims, no silent catches.
 10. Failure-injection coverage: add the tests the spec lists only if the repo's test policy allows
     it in this conversation; otherwise inject failures by inspection (a throwaway script against
-    the real object, a forced deadline) and record the output.
+    the real object, a forced deadline) and record the output. Run each test or check you add
+    once against the code without your change (a `git worktree` of the base commit, never a
+    stash of the shared tree) and save that log too
+    (`runs/<name>-unfixed.log`): evaluator check 12 needs to see it fail there.
 11. Run the existing suites for touched files and the evals `project-workflow.md` lists. Ask the
     user before anything long-running, paid or launching. Send each run's full output to
     `.context/4-scratchpad/runs/<name>.log` (first line `$ <command>`, last line `exit=<code>`)

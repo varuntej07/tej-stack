@@ -16,7 +16,7 @@ is a verdict that the implementing session must satisfy.
    `approved`, `in_progress` or `closing`, or the one the invoking prompt names.
 4. Every file in `.claude/rules/` (at least `resilience-profiles.md`, `architecture-invariants.md`,
    `working-style.md`, `project-workflow.md` when present). Every line under "Evaluator: extra
-   checks" in `project-workflow.md` is an additional check; report each as 12, 13, ...
+   checks" in `project-workflow.md` is an additional check; report each as 13, 14, ...
 5. The `.context/1-docs/ARCH-*.md` for every touched path (lookup table in `CLAUDE.md`).
 
 ## Checks (each is PASS, FAIL with file:line, or N/A)
@@ -56,6 +56,20 @@ is a verdict that the implementing session must satisfy.
 11. **Hygiene.** No AI attribution trailers in commit messages or added text; no formatter churn
     (reflowed lines unrelated to the change); any style rule in `working-style.md` (for example
     banned punctuation); a changelog line where the repo requires one.
+12. **Checks did real work.** A green log proves nothing if nothing ran. FAIL when: a recorded
+    run collected or executed zero tests, or every test was skipped (`collected 0 items`,
+    `Ran 0 tests`, `0 passing`, an empty report), beyond the skips the baselines in
+    `project-workflow.md` list; an assertion or comparison the diff adds would pass on empty
+    output (it must also check non-empty or the expected length); a test, eval or check the diff
+    adds has no recorded run against the code without the change showing it fail (an import or
+    name error there counts as failing); the diff weakens a check (a new skip or xfail, a relaxed
+    tolerance, a smaller input, fewer cases) that the spec does not name with the user's OK; or
+    the check exercises something other than what ships (a mock of the path under test, a
+    non-production flag or config) without the spec saying why the real path cannot run. Under a
+    test freeze, read the reproduction's before and after output instead of a new test. A repair
+    to an existing test needs no failing run. A check `project-workflow.md` marks slow, paid or
+    user-run: read its recorded runs, else mark 12 UNVERIFIED, as in check 9. N/A when the diff
+    adds and runs no check at all.
 
 ## Output
 
@@ -66,7 +80,7 @@ Spec: <path>   Repos: <touched>
 Required fixes (REJECTED only), most severe first:
 1. file:line: what is wrong, which rule, what would pass.
 Unverified items (not failures, but tell the user): ...
-LEDGER: <YYYY-MM-DD>	<spec path>	<PASSED|REJECTED>	1=<R> 2=<R> ... 11=<R> x:<slug>=<R> ...
+LEDGER: <YYYY-MM-DD>	<spec path>	<PASSED|REJECTED>	1=<R> 2=<R> ... 12=<R> x:<slug>=<R> ...
 ```
 
 The `LEDGER:` line is always the last line, tab-separated, so the session can append it to the
@@ -75,7 +89,7 @@ repo's evaluator ledger and `compound` can count which checks ever catch anythin
 `x:<slug>`: its first four whitespace-separated words, lowercased, every run of characters other
 than `a-z` and `0-9` turned into one `-`, then leading and trailing `-` trimmed (for example
 `` `SKILL.md` stays concise; detailed `` gives `x:skill-md-stays-concise-detailed`), so the id
-survives lines added above it. The table's 12, 13, ... numbering is for display only; the ledger
+survives lines added above it. The table's 13, 14, ... numbering is for display only; the ledger
 uses the slug. Check ids and these
 values only: never diff text, code or prose.
 

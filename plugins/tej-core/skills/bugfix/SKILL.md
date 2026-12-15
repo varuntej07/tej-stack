@@ -24,6 +24,8 @@ one line and offer `/tej-core:init` first.
      and paste its failing output into the spec.
    - Otherwise (or when unsure): never write a test to diagnose. Reproduce by inspection (a
      throwaway script against the real object, log lines, the existing suite) and record it.
+   - Keep that failing run as `runs/<name>-unfixed.log` and rerun the same command after the
+     fix: evaluator check 12 reads both.
 5. **STOP and explain before any diff.** Tell it the tej-core way: the plain first-person story
    (what you saw break, how the path works, what went wrong, what you want to do), then the
    symptom, the root cause with file:line, why it is wrong as a class, what should have been

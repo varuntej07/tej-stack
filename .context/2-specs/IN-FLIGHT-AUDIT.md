@@ -12,6 +12,7 @@ claim **VERIFY** when git history alone cannot confirm it.
 ## 2. Committed or pushed, not deployed
 | Work | Commit(s) | Deploy target |
 |---|---|---|
+| 0.16.0 evaluator check 12, checks did real work (SPEC-checks-did-real-work) | branch `evaluator-checks-did-real-work`, PR #2 | marketplace release on merge |
 
 ## 3. Uncommitted
 | Work | Files |

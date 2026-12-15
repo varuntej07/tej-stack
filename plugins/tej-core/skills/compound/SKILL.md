@@ -26,7 +26,7 @@ Edit only harness files (`.context/`, `.claude/rules/`), never application sourc
    no longer exists. List the candidates for the user with file:line and the reason; delete
    only with the user's OK. Read `.context/4-scratchpad/evaluator-ledger.tsv` first (one row per
    verdict: date, spec, verdict, `id=PASS|FAIL|NA|UNVERIFIED` pairs) and count per check id.
-   Core ids `1`..`11` belong to the plugin: report their counts only. For `x:` ids, a check with
+   Core ids `1`..`12` belong to the plugin: report their counts only. For `x:` ids, a check with
    no FAIL across at least 20 non-NA runs is a candidate, shown with its counts; one with FAILs
    is a keep, shown with the specs it caught; an `x:` id whose slug matches no current line under
    "Evaluator: extra checks" is "retired", not a candidate. Under 10 rows, say the ledger is too thin
