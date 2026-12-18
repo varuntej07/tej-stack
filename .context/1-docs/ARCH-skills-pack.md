@@ -1,6 +1,6 @@
 # ARCH: tej-stack skills pack
 
-Scope: the `tej-stack` plugin, eight evidence-first skills (`reverse-engineer` added in 0.13.0) plus the `tej` router, their evals,
+Scope: the `tej-stack` plugin, nine evidence-first skills (`reverse-engineer` added in 0.13.0, `changelog` in 0.16.0) plus the `tej` router, their evals,
 and the update check. Resilience profile: **Resilient** (skills), **FastFail** (`bin/check-update.sh`).
 Sources: live code read on 2026-12-08; paths relative to the repo root.
 

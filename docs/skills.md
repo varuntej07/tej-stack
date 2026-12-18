@@ -1,6 +1,6 @@
 # Tej Stack skills
 
-Eight specialist skills you call when you need one. They live in the same marketplace as Tej Core and install separately. Each one reports with the file and line, the measurement, or the doc that backs every finding, names the check that would prove it wrong, and says "not checked" when it could not verify something. None of them change your code unless you ask.
+Nine specialist skills you call when you need one. They live in the same marketplace as Tej Core and install separately. Each one reports with the file and line, the measurement, or the doc that backs every finding, names the check that would prove it wrong, and says "not checked" when it could not verify something. None of them change your code unless you ask.
 
 ## Install
 
@@ -55,6 +55,7 @@ Use `--project` (Unix) or `-Scope project` (Windows) to install into the current
 | `/cost-police` | CFO who reads code | Finds where LLM tokens, metered services and cloud infrastructure waste money, and where one bug or abuser could run up the bill. Every dollar figure shows its math and a cited live price. |
 | `/promo-reel` | Motion designer | Turns your real app into a short promo video: a social ad, an App Store or Play preview, or a landing-page loop. Real screens, real copy, nothing the app cannot do. |
 | `/reverse-engineer` | Reverse engineer | Works out how an app, binary, package, web product or protocol really works from the artifact, labels every claim observed, derived or inferred, and proves any rebuild case by case against the original. Refuses cracking and DRM bypass. |
+| `/changelog` | Release editor | Writes and cleans up release notes in a plain style: one verb-led line per change, the real control named, scope stated, every line traced to a commit. Keeps your changelog's shape and checker. |
 | `/tej` | Front desk | Routes a vague or voice-dictated request ("run tay stack on this") to the right skill. |
 
 ## Which one
@@ -70,6 +71,7 @@ Use `--project` (Unix) or `-Scope project` (Windows) to install into the current
 | Where is my API or cloud bill going, and could it blow up? | `/cost-police` |
 | Can I get a promo video of my app without hiring an editor? | `/promo-reel` |
 | How does this app, binary or API actually work? | `/reverse-engineer` |
+| Can you write release notes that don't sound like an ad? | `/changelog` |
 | Not sure | `/tej` and describe it |
 
 ## The contract

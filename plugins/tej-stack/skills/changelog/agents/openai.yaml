@@ -1,0 +1,4 @@
+interface:
+  display_name: "Changelog"
+  short_description: "Write release notes in a plain, specific house style"
+  default_prompt: "Use $changelog to write the release notes for the unreleased changes in this repo, keeping the changelog's existing shape and tracing every line to a commit."

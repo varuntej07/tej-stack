@@ -2,6 +2,13 @@
 
 All notable changes to Tej Stack. Versions follow semantic versioning; the current version lives in `VERSION`.
 
+## 0.16.0 (2026-12-18)
+
+- Added the `/changelog` skill to tej-stack: it writes, rewrites and reviews release notes in a plain style, one verb-led line per change with the real control named, scope stated and every line traced to a commit
+- `/changelog` adapts to the product: it detects a profile from the repo (developer tool, desktop utility, team SaaS, plus plan-gated, trust-sensitive and store notes) and sets how much to list, the unit of each entry and what every line must state
+- `/changelog` keeps a repo's existing changelog shape (headings, summary line, bold titles, word limits) and runs its checker, and asks before changing a shape that a release email or store listing parses
+- Added `changelog` to the `tej` router and `docs/skills.md`
+
 ## 0.15.0 (2026-12-09)
 
 - Tej Core now tells you when a newer tej-stack release is out and updates on your word. Claude Code keeps auto-update off for third-party marketplaces, and the only check ran inside tej-stack skills, so on 2026-12-09 this machine ran tej-core one fix behind and tej-stack a release behind without knowing. The SessionStart hook now reads a cached remote version (bash builtins, about 10 ms; once a day the fetch runs detached with a 3 s cap, so startup never waits) and, when a newer one is out, the session asks once: "Yes, update now", "Always keep me up to date", "Not now" (24 h, then 48 h, then a week; a newer release clears it) or "Never ask again". Yes runs `claude plugin marketplace update tej-stack` and `claude plugin update` for each installed tej-stack plugin, then says `/reload-plugins`; every failure names its cause and prints the commands to run by hand. Always does the same and, for now, points you at `/plugin` > Marketplaces > tej-stack to turn on Claude Code's own auto-update. Seven sessions starting together make one fetch and ask once per 12 h. A failed check is cached as failed, never as up to date. The next startup after an update summarizes what changed. The tej-stack skills' own check honors the same answer. Counted as `update offered|chosen|applied|failed|check_failed`. Pattern from gstack's upgrade prompt and BMAD's per-version dismiss; not affiliated.

@@ -15,7 +15,7 @@ I built this because I ship apps alone with Claude Code and Codex, and every new
 - Anyone tired of the agent rushing into code before it understands the problem
 - Anyone who has been told "fixed" and then found the bug still there
 
-Two more things live in this marketplace: eight [evidence-first specialist skills](docs/skills.md) (feature audits, failure traces, cost and performance hunts, reverse engineering, promo videos) and [speed-dial](docs/speed-dial.md), a hook that runs your saved commands from a short prompt. Both install separately. The rest of this page is about Tej Core.
+Two more things live in this marketplace: nine [evidence-first specialist skills](docs/skills.md) (feature audits, failure traces, cost and performance hunts, reverse engineering, promo videos, release notes) and [speed-dial](docs/speed-dial.md), a hook that runs your saved commands from a short prompt. Both install separately. The rest of this page is about Tej Core.
 
 ## See it work
 
