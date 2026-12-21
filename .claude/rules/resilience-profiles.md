@@ -21,7 +21,7 @@ Paths: `plugins/*/scripts/**`, `plugins/*/hooks/**`, `plugins/tej-stack/bin/chec
 3. **Fail open.** A hook's own failure exits 0 with nothing that blocks the user's prompt or tool
    call; the cause is counted in `~/.claude/tej-core/counters.tsv`.
 4. **Count the processes.** On Windows each spawned process costs 50 to 100 ms; per-tool-call
-   hooks stay in one process where they can (`plugins/tej-core/scripts/outward.sh:12-13`).
+   hooks stay in one process where they can (`plugins/tej-core/scripts/outward.sh:19-22`).
 
 | Shape | Allowed? |
 |---|---|

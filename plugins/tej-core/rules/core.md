@@ -74,7 +74,8 @@ The hooks enforce the ones marked (hook).
 - **Evaluator gate** (hook: Stop, in repos set up by init). Source edits rest on a `SPEC-` or
   `BUG-*.md` in `.context/2-specs/` written before the first edit, and end with a
   `tej-core:evaluator` PASSED against it; the spec's path is then the first line of
-  `.context/4-scratchpad/.evaluator-passed`. An edit after that needs a new PASS. While a run is
+  `.context/4-scratchpad/.evaluator-passed`. An edit after that needs a new PASS. Only
+  files this session wrote count, not another session's or the user's. While a run is
   in flight, the first line of `.context/4-scratchpad/.evaluator-running` holds the minutes you
   expect it to take (default 30, at most 240); until then a turn that only waits for the verdict
   is not blocked.

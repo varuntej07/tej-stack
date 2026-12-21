@@ -21,4 +21,4 @@
 - **Every model gets the same working habits.** Do not split rules by model tier again: 0.12.0
   did, frontier sessions skipped the ARCH docs and drifted, and 0.12.2 reverted it (CHANGELOG.md).
 - **Hooks never break a session** and **a repo that never ran init is never blocked**
-  (`plugins/tej-core/scripts/verify.sh:4-6`, `:12-17`).
+  (`plugins/tej-core/scripts/verify.sh:4-8`, `:14-19`).

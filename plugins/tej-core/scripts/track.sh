@@ -24,13 +24,19 @@ if [[ $input =~ \"subagent_type\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]]; then
   exit 0
 fi
 [[ $input =~ \"(file_path|notebook_path)\"[[:space:]]*:[[:space:]]*\"([^\"]*)\" ]] || exit 0
-norm_path_to "${BASH_REMATCH[2]}"
+raw="${BASH_REMATCH[2]//\\//}"   # as written: NP is lowercase, no good for opening on Linux
+real_path_to "$raw"
 dir="$tej_home/state/$TEJ_SESSION"
 [ -d "$dir" ] || mkdir -p "$dir" 2>/dev/null || exit 0
+# `touched` is what verify.sh reads: when this session last wrote the file. `edited` keeps its
+# 0.14.1 format because sessions still running an older tej-core match its lines exactly.
+now_to
+printf '%s\t%s\n' "$NOW" "$NP" >> "$dir/touched" 2>/dev/null
 printf '%s\n' "$NP" >> "$dir/edited" 2>/dev/null
 case "$NP" in
   */.context/4-scratchpad/.evaluator-passed)
     receipt_key_to "${NP%/.context/4-scratchpad/.evaluator-passed}"
     : > "$dir/$RK" 2>/dev/null ;;
+  */.context/4-scratchpad/.evaluator-running) keep_wait "$raw" "$dir" ;;
 esac
 exit 0

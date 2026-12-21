@@ -227,7 +227,7 @@ end of turn ──► Stop hook ──► only in set-up repos, only files this 
 
 **The meter** reads only the new bytes of the session transcript, about 300 ms per call. Prices come from Anthropic's pricing page and live in `scripts/prices.tsv`; it is a list-price estimate, not your bill, and a model it does not know shows "cost unknown". It needs Python 3.8 or newer; without it there is no meter line and nothing else changes.
 
-**What it writes on your machine.** Every hook appends one line per outcome to `~/.claude/tej-core/counters.tsv`: a timestamp, the session id, and closed values such as `outward asked push` or `verify blocked evaluator_missing`. Never file contents, commands or prompts, and it is never sent anywhere. Per-session scratch lives in `~/.claude/tej-core/state/` and is cleared after 7 days. To see what happened: `awk -F'\t' '{print $3, $4}' ~/.claude/tej-core/counters.tsv | sort | uniq -c`.
+**What it writes on your machine.** Every hook appends one line per outcome to `~/.claude/tej-core/counters.tsv`: a timestamp, the session id, and closed values such as `outward asked push` or `verify blocked evaluator_missing`. Never file contents, commands or prompts, and it is never sent anywhere. Per-session scratch, including the paths of files the session changed (never the command that changed them), lives in `~/.claude/tej-core/state/` and is cleared after 7 days. To see what happened: `awk -F'\t' '{print $3, $4}' ~/.claude/tej-core/counters.tsv | sort | uniq -c`.
 
 If `bash` is missing, the hooks skip quietly. They never break a session.
 
@@ -249,9 +249,9 @@ If `bash` is missing, the hooks skip quietly. They never break a session.
 
 **The end-of-turn check blocked a turn.** It prints exactly what it found and the file. Fix it, or tell the agent why the rule does not apply here and it will say so and finish. It never blocks the same turn twice.
 
-**It says the evaluator has not passed.** Source files changed this session and no `tej-core:evaluator` PASS came after the last edit. The agent writes or names the spec under `.context/2-specs/`, runs the evaluator until PASSED, and records the spec path in `.context/4-scratchpad/.evaluator-passed`. The feature and bugfix commands do this on their own. Work that started in plain chat has to do it too.
+**It says the evaluator has not passed.** This session changed source files and no `tej-core:evaluator` PASS came after the last edit. The agent writes or names the spec under `.context/2-specs/`, runs the evaluator until PASSED, and records the spec path in `.context/4-scratchpad/.evaluator-passed`. The feature and bugfix commands do this on their own. Work that started in plain chat has to do it too. Files changed by another session, by you in an editor or by another tool are not counted against a session, with one exception: you save a file while that session has a command naming the same file waiting or running.
 
-**It blocked while the evaluator was still running.** The agent touches `.context/4-scratchpad/.evaluator-running` right before it starts the evaluator. While that file is newer than every edited source file and younger than the minutes written on its first line (30 when blank, at most 240), a turn that only waits for the verdict is not blocked.
+**It blocked while the evaluator was still running.** The agent touches `.context/4-scratchpad/.evaluator-running` right before it starts the evaluator. While that file is newer than the session's last source edit and younger than the minutes written on its first line (30 when blank, at most 240), a turn that only waits for the verdict is not blocked.
 
 **A commit or push was refused in CI or `claude -p`.** Those runs have nobody to answer the ask, and Claude Code denies a prompt nobody can answer. Run them in `dontAsk` permission mode with the commands allowed (Tej Core then lets the step run and only counts it), or approve them with a `PermissionRequest` hook in that pipeline's settings.
 

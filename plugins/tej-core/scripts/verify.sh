@@ -3,8 +3,9 @@
 # Read-only and fast: never builds, never runs tests.
 # Runs only in repos set up by /tej-core:init, and judges only files modified since orient.sh
 # stamped the session, so pre-existing uncommitted work never blocks a session that did not
-# touch it, and a repo that never opted in is never blocked at all. Files a parallel session
-# edited (track.sh) are left to that session.
+# touch it, and a repo that never opted in is never blocked at all. A file is judged only on a
+# record that THIS session wrote it (track.sh, outward.sh); without one it is left alone, whoever
+# wrote it: a parallel session, the user, another tool (BUG-verify-blames-shell-edits).
 input="$(cat 2>/dev/null)"
 here="$(cd "$(dirname "$0")" && pwd)"
 . "$here/config.sh"
@@ -14,6 +15,8 @@ cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 cd "$root" || exit 0
 cfg_find "$root" || exit 0
+# The spelling track.sh and outward.sh record: Git Bash calls %TEMP% `/tmp`, git calls it `C:/...`.
+real_path_to "$PWD/."; nroot="${NP%/.}"
 stamp=".context/4-scratchpad/.session-start"
 [ -f "$stamp" ] || exit 0
 # This session's own window, edits and receipt time (track.sh, orient.sh). A session started
@@ -33,25 +36,70 @@ changed="$( { git diff --name-only HEAD 2>/dev/null; git ls-files --others --exc
   | grep -E "\.($exts)\$" | sort -u \
   | while IFS= read -r f; do [ -f "$f" ] && [ "$f" -nt "$stamp" ] && printf '%s\n' "$f"; done )"
 
-# A file another session edited with Edit/Write since this one started, and this one did not, is
-# that session's to judge. Shell edits leave no record, so anything else still counts here.
-others="$(find "$tej_home/state" -mindepth 2 -maxdepth 2 -name edited -newer "$stamp" 2>/dev/null \
-  | grep -vF "$sdir/edited")"
-if [ -n "$changed" ] && [ -n "$others" ]; then
-  nroot="$(norm_path "$root")"
-  mine="$( [ -f "$sdir/edited" ] && cat "$sdir/edited" 2>/dev/null )"
-  theirs="$(printf '%s\n' "$others" | while IFS= read -r o; do cat "$o" 2>/dev/null; done)"
-  kept="$(printf '%s\n' "$changed" | while IFS= read -r f; do
-    [ -n "$f" ] || continue
-    n="$nroot/$(norm_path "$f")"
-    if printf '%s\n' "$theirs" | grep -qxF "$n" && ! printf '%s\n' "$mine" | grep -qxF "$n"; then
-      continue
-    fi
-    printf '%s\n' "$f"
-  done)"
-  [ "$kept" != "$changed" ] && count verify skipped other_session
-  changed="$kept"
+specs="$(for s in .context/2-specs/SPEC-*.md .context/2-specs/BUG-*.md; do
+  [ -f "$s" ] && [ "$s" -nt "$stamp" ] && printf '%s\n' "$s"; done)"
+mems=""
+if cfg_true forbid_project_memory; then
+  slug="$(printf '%s' "${CLAUDE_PROJECT_DIR:-$root}" | sed 's/[^A-Za-z0-9]/-/g')"
+  mems="$(for m in "$HOME/.claude/projects/$slug/memory"/*; do
+    [ -f "$m" ] && [ "${m##*/}" != "MEMORY.md" ] && [ "$m" -nt "$stamp" ] && printf '%s\n' "$m"; done)"
 fi
+all="$(printf '%s\n' "$changed" "$specs" "$mems" | grep -v '^$')"
+[ -n "$all" ] || exit 0
+
+# Whose are they? Mine only when `touched` says this session wrote the file: an Edit/Write
+# (track.sh), or a shell command that changed it and names it (outward.sh). `last` is when I last
+# wrote it, never its mtime, so a later change by someone else does not make my PASS stale.
+set -- kind=file - kind=mine
+[ -f "$sdir/touched" ] && set -- "$@" "$sdir/touched"
+[ -f "$sdir/edited" ] && set -- "$@" kind=edited "$sdir/edited"
+set -- "$@" kind=others
+while IFS= read -r o; do
+  [ -n "$o" ] && [ "$o" != "$sdir/touched" ] && set -- "$@" "$o"
+done <<< "$(find "$tej_home/state" -mindepth 2 -maxdepth 2 -name touched -newer "$stamp" 2>/dev/null)"
+owned="$(printf '%s\n' "$all" | awk -F'\t' -v root="$nroot" '
+  function norm(p) {
+    p = tolower(p); gsub(/\\/, "/", p); gsub(/\/\/+/, "/", p)
+    if (p ~ /^\/[a-z]\//) p = substr(p, 2, 1) ":" substr(p, 3)
+    return p
+  }
+  kind == "file" { p = norm($0); if (p !~ /^([a-z]:)?\//) p = root "/" p; file[p] = $0; next }
+  kind == "edited" { if ($0 in file) old[$0] = 1; next }
+  !($2 in file) { next }
+  kind == "mine" { timed[$2] = 1 }
+  kind == "mine" && $3 == "" { if ($1 > last[$2] + 0) last[$2] = $1 + 0; next }
+  kind == "mine" { n++; cp[n] = $2; ct[n] = $1 + 0; cs[n] = $4 + 0; next }
+  kind == "others" && $3 == "" { m++; op[m] = $2; ot[m] = $1 + 0 }
+  END {
+    # Another session logged an Edit/Write of the file while my command ran: that write was theirs.
+    for (i = 1; i <= n; i++) {
+      theirs = 0
+      for (j = 1; j <= m; j++) if (op[j] == cp[i] && ot[j] >= cs[i] && ot[j] <= ct[i] + 2) theirs = 1
+      if (!theirs && ct[i] > last[cp[i]] + 0) last[cp[i]] = ct[i]
+    }
+    for (p in file) {
+      # Only in `edited`: written under a tej-core older than 0.16.1, which kept no times.
+      if (last[p] + 0 == 0 && (!(p in old) || (p in timed))) continue
+      f = file[p]
+      k = f ~ /^\.context\/2-specs\// ? "spec" : f ~ /^(\/|[A-Za-z]:)/ ? "mem" : "src"
+      print k "\t" last[p] + 0 "\t" f
+    }
+    print "done"
+  }' "$@")"
+case "$owned" in *done) ;; *) count verify failed ownership; exit 0 ;; esac
+had="$changed"; changed=""; specs=""; mems=""; newest=0; times=""
+while IFS=$'\t' read -r k t f; do
+  [ "$k" = "src" ] && [ "$t" = 0 ] && { mtime_to "$f"; t="$MT"; }
+  case "$k" in
+    src) changed="$changed$f"$'\n'; times="$times$t"$'\t'"$f"$'\n'; [ "$t" -gt "$newest" ] && newest="$t" ;;
+    spec) specs="$specs$f"$'\n' ;;
+    mem) mems="$mems$f"$'\n' ;;
+  esac
+done <<< "$owned"
+changed="$(printf '%s' "$changed" | sort)"
+[ "$changed" != "$had" ] && count verify skipped not_mine
+# outward.sh leaves one small stamp per shell call that names a file; a call can run for minutes, never an hour.
+find "$sdir" -name 'pre-*' -mmin +60 -delete 2>/dev/null
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
@@ -85,31 +133,31 @@ done <<< "$changed"
 receipt=".context/4-scratchpad/.evaluator-passed"
 # An evaluator run in flight: the session writes this marker when it starts the evaluator, and a
 # turn that only pauses to wait for the verdict is not blocked. It counts only while it is newer
-# than every changed source file (an edit after it needs a new run) and younger than the minutes
+# than this session's last source edit (an edit after it needs a new run) and younger than the minutes
 # the session wrote on its first line: the model knows how big the diff is, so it sets the wait.
 # Missing or unreadable: 30. Capped at 240 so a stale marker cannot hold the gate open for long.
 running=".context/4-scratchpad/.evaluator-running"
 # The model's marker is easy to forget on a re-run: 40 of 54 stale blocks on 2026-12-09/10 hit while
 # the session's own evaluator was running. track.sh stamps this session's evaluator launches from the
-# Agent tool call itself, and the newer of the two counts (BUG-verify-blocks-inflight-rerun).
+# Agent tool call itself (BUG-verify-blocks-inflight-rerun). Either one holds the gate open. My launch
+# waits the minutes I declared (keep_wait), whatever another session writes to the shared marker.
 launched="$sdir/evaluator-launched"
-since="$running"; via=marker
-if [ -n "$TEJ_SESSION" ] && [ -f "$launched" ] && { [ ! -f "$running" ] || [ "$launched" -nt "$running" ]; }; then
-  since="$launched"; via=launch
-fi
-in_flight=""
-wait_min=30
-if [ -f "$running" ]; then
-  declared="$(head -n1 "$running" 2>/dev/null | tr -cd '0-9' | cut -c1-4)"
-  if [ -n "$declared" ] && [ "$declared" -gt 0 ]; then
-    wait_min="$declared"; [ "$wait_min" -gt 240 ] && wait_min=240
+in_flight=""; wait_min=30; via=launch
+# $1 is the stamp, $2 the file with the declared minutes.
+still_running() {
+  local declared=""
+  [ -f "$1" ] || return 1
+  [ -f "$2" ] && declared="$(head -n1 "$2" 2>/dev/null | tr -cd '0-9' | cut -c1-4)"
+  wait_min=30
+  [ -n "$declared" ] && [ "$declared" -gt 0 ] && wait_min="$declared"
+  [ "$wait_min" -gt 240 ] && wait_min=240
+  mtime_to "$1"
+  [ "$newest" -le "$MT" ] && [ -n "$(find "$1" -mmin -"$wait_min" 2>/dev/null)" ]
+}
+if [ -n "$changed" ]; then
+  if [ -n "$TEJ_SESSION" ] && still_running "$launched" "$sdir/evaluator-wait"; then in_flight=1
+  elif via=marker; still_running "$running" "$running"; then in_flight=1
   fi
-fi
-if [ -n "$changed" ] && [ -f "$since" ] && [ -n "$(find "$since" -mmin -"$wait_min" 2>/dev/null)" ]; then
-  in_flight=1
-  while IFS= read -r f; do
-    [ -n "$f" ] && [ "$f" -nt "$since" ] && in_flight=""
-  done <<< "$changed"
 fi
 if [ -n "$changed" ] && [ -z "$in_flight" ]; then
   if [ ! -f "$receipt" ]; then
@@ -121,7 +169,7 @@ if [ -n "$changed" ] && [ -z "$in_flight" ]; then
     # it must not mark this session's edits as reviewed. A session from before 0.14.1 keeps the
     # shared file as before.
     passed_at="$receipt"
-    receipt_key_to "$(norm_path "$root")"
+    receipt_key_to "$nroot"
     if [ -f "$sdir/$RK" ]; then
       passed_at="$sdir/$RK"
     elif [ "$stamp" = "$sdir/start" ]; then
@@ -132,10 +180,18 @@ if [ -n "$changed" ] && [ -z "$in_flight" ]; then
     if [ -z "$passed_at" ]; then
       add "the last evaluator PASS here ($receipt) was another session's, and this session's source edits ($(printf '%s\n' "$changed" | head -3 | paste -sd, - | sed 's/,/, /g')) have none of their own: run tej-core:evaluator until PASSED, then write the spec path as the first line of $receipt" evaluator_missing
     fi
-    stale="$([ -n "$passed_at" ] && while IFS= read -r f; do [ -n "$f" ] && [ "$f" -nt "$passed_at" ] && printf '%s\n' "$f"; done <<< "$changed" | head -3 | paste -sd, - | sed 's/,/, /g')"
+    stale=""
+    if [ -n "$passed_at" ]; then
+      mtime_to "$passed_at"
+      stale="$(printf '%s' "$times" | awk -F'\t' -v at="$MT" '$1 > at + 0 { print $2 }' \
+        | sort | head -3 | paste -sd, - | sed 's/,/, /g')"
+    fi
     [ -n "$stale" ] && add "edited after the last evaluator PASS ($stale): re-run tej-core:evaluator until PASSED, then rewrite $receipt" evaluator_stale
+    # The spec line is mine to answer for only while the shared file still holds my own PASS.
     spec="$(head -n1 "$receipt" | tr -d '\r')"
-    if [ -z "$spec" ]; then
+    if [ -z "$passed_at" ] || { [ "$passed_at" != "$receipt" ] && [ "$receipt" -nt "$passed_at" ]; }; then
+      :
+    elif [ -z "$spec" ]; then
       add "$receipt names no spec: the evaluator must judge against a SPEC-/BUG-*.md, so write one for this work" receipt_no_spec
     elif [ ! -f "$spec" ] && [ ! -f "$root/$spec" ]; then
       add "$receipt names $spec, which does not exist" receipt_missing_spec
@@ -147,25 +203,16 @@ fi
 
 # Only specs this session edited: a spec closed in an earlier session is compound's backlog, and
 # checking every spec on every Stop blocked sessions that never touched them.
-for s in .context/2-specs/SPEC-*.md .context/2-specs/BUG-*.md; do
-  [ -f "$s" ] || continue
-  [ "$s" -nt "$stamp" ] || continue
+while IFS= read -r s; do
+  [ -n "$s" ] || continue
   if grep -qE '^status:[[:space:]]*(closing|done)' "$s" && grep -q -- '- \[ \]' "$s"; then
     add "$s: marked closing/done with unchecked acceptance criteria" spec_open_boxes
   fi
-done
+done <<< "$specs"
 
-if cfg_true forbid_project_memory; then
-  slug="$(printf '%s' "${CLAUDE_PROJECT_DIR:-$root}" | sed 's/[^A-Za-z0-9]/-/g')"
-  memdir="$HOME/.claude/projects/$slug/memory"
-  if [ -d "$memdir" ]; then
-    for m in "$memdir"/*; do
-      [ -f "$m" ] || continue
-      [ "$(basename "$m")" = "MEMORY.md" ] && continue
-      [ "$m" -nt "$stamp" ] && add "stray memory file created this session: $m (durable facts belong in .context/ or .claude/rules/)" stray_memory
-    done
-  fi
-fi
+while IFS= read -r m; do
+  [ -n "$m" ] && add "stray memory file created this session: $m (durable facts belong in .context/ or .claude/rules/)" stray_memory
+done <<< "$mems"
 
 if [ -z "$problems" ]; then
   [ -n "$changed" ] && [ -z "$in_flight" ] && count verify passed source_edits

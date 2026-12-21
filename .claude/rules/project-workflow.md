@@ -15,6 +15,7 @@
 |---|---|---|
 | Whole repo: manifests, versions, skills, links, evals, shared references | `python scripts/validate.py` | none |
 | Bash hook syntax | `bash -n plugins/tej-core/scripts/<file>.sh` | none |
+| Stop gate ownership (`verify.sh`, `outward.sh`, `track.sh`, `claim.awk`, `config.sh`) | `python scripts/test_verify_gate.py` (about 2 minutes) | none |
 | Python hook syntax | `python -m py_compile plugins/tej-core/scripts/meter.py` (delete `__pycache__` after) | none |
 | Installers | `./scripts/install.sh both --user --home "$TMPDIR/ts-home"` and `.\scripts\install.ps1 both -Scope user -HomeDirectory "$env:TEMP\ts-home"` | none |
 
@@ -58,5 +59,5 @@ Shared files kept byte-identical: the five references listed in `scripts/validat
   for tej-stack skills, a row in the `tej` router table (`plugins/tej-stack/skills/tej/SKILL.md:12-26`).
 - `SKILL.md` stays concise; detailed material lives in `references/` (AGENTS.md, CONTRIBUTING.md).
 - A hook script change keeps exit 0 on its own failure and adds no process per tool call
-  without saying the cost (`plugins/tej-core/scripts/outward.sh:12-13`).
+  without saying the cost (`plugins/tej-core/scripts/outward.sh:19-22`).
 - No em dash in any shipped file the user reads.

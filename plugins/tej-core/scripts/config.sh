@@ -45,8 +45,36 @@ norm_path() { norm_path_to "$1"; printf '%s\n' "$NP"; }
 # same session never times this repo's edits. Sets RK from a normalized repo root.
 receipt_key_to() { RK="receipt.${1//[^a-z0-9]/_}"; }
 
-# This session's own state folder (edited paths, start stamp, per-repo receipt times).
+# The real path of a file, normalized, in NP: a folder opened through a symlink or junction and the
+# same folder as git resolves it must compare equal. `cd -P` is a builtin; hooks are short-lived.
+real_path_to() {
+  local p="${1//\\//}" d
+  d="${p%/*}"
+  if [ "$d" != "$p" ] && cd -P "${d:-/}" 2>/dev/null; then p="${PWD%/}/${p##*/}"; fi
+  norm_path_to "$p"
+}
+
+# The minutes this session expects its evaluator to take, copied out of the shared marker ($1) while
+# it still holds them: the next session to start one overwrites the file.
+keep_wait() {
+  local m=""
+  read -r m < "$1" 2>/dev/null; m="${m//[^0-9]/}"
+  printf '%s\n' "${m:0:4}" > "$2/evaluator-wait" 2>/dev/null
+}
+
+# This session's own state folder (what it wrote and when, start stamp, per-repo receipt times).
 sess_dir() { printf '%s/state/%s' "$tej_home" "${TEJ_SESSION:-none}"; }
+
+# Epoch seconds now, in NOW. A builtin on bash 4.2+; one `date` on macOS bash 3.2.
+now_to() { printf -v NOW '%(%s)T' -1 2>/dev/null || NOW="$(date +%s)"; }
+
+# A file's mtime in epoch seconds, in MT; 0 when it is missing. GNU stat, then BSD.
+mtime_to() {
+  MT=0
+  [ -e "$1" ] || return 0
+  MT="$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null)"
+  case "$MT" in ''|*[!0-9]*) MT=0 ;; esac
+}
 
 cfg_find() {
   # $1 = repo root. Sets cfg_file when the repo was initialized.

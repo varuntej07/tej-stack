@@ -2,6 +2,17 @@
 
 All notable changes to Tej Stack. Versions follow semantic versioning; the current version lives in `VERSION`.
 
+## 0.16.1 (2026-12-21)
+
+- The Stop gate no longer blocks a session for files it did not write. 0.14.1 recorded only Edit and Write, so when one session changed files with a script through Bash, every other session in that repo was blocked for them: 57 of 198 "edited after the last evaluator PASS" blocks from 2026-12-10 to 2026-12-21, and 11 of 12 on the last day. The gate now judges a file only on a record that this session wrote it: an Edit or Write, or a shell command that changed the file and names it, directly or in the scratch script it ran. Another session's edits, your own edits in an editor and other tools' edits do not block a session (counted `verify skipped not_mine`).
+- Another session changing a file after your PASS no longer makes your PASS stale, and another session's spec, memory file, receipt or shorter evaluator wait no longer blocks you.
+- A PASS written through the shell now counts as that session's own, so it no longer releases another session's edits.
+- A repo's `outward_commands` now work when the project path has backslashes (`C:\repo`) and when the session is open in a subfolder.
+- Added `scripts/test_verify_gate.py`: 69 cases of parallel sessions in one repo, run through the real hook scripts. 0.16.0 gets 22 of them wrong.
+- Not covered: a command that changes a file neither it nor its script names (`cargo fmt`), and an edit by a saved script that is deleted before the command ends or lives inside the repo, do not trigger the gate. If you save a file by hand between a session issuing a command that names that file (including its wait for your approval) and the command finishing, that session is still blamed for it; a permission or attribute change to the file counts as a save.
+- A shell command that names a source file now runs one `git status`, one `find` and one awk afterwards.
+- Run `/reload-plugins` in every open session; one still on the old hooks keeps the old behavior.
+
 ## 0.16.0 (2026-12-18)
 
 - Added the `/changelog` skill to tej-stack: it writes, rewrites and reviews release notes in a plain style, one verb-led line per change with the real control named, scope stated and every line traced to a commit

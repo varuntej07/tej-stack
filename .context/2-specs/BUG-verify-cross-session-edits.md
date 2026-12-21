@@ -9,6 +9,8 @@ created: 2026-12-09
 
 # BUG: the Stop gate blocks a session on another session's edits
 
+Its ownership rule was replaced on 2026-12-21 by BUG-verify-blames-shell-edits (0.16.1).
+
 Approved by the user in chat on 2026-12-09 ("yes go ahead") after the explanation.
 
 ## Symptom
