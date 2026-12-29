@@ -165,7 +165,7 @@ Or paste this into Claude Code and let it do the work:
 
 | What agents do today | What Tej Core makes them do instead |
 | --- | --- |
-| Jump straight into code | Open with the pain, how it works now, the idea, and why it should work, in plain first person. Then the diagrams, data flow, budgets and file:line. Then wait for your OK. |
+| Jump straight into code | Open with the pain, how it works now, the idea, and why it should work, in a few plain first-person sentences. The diagrams, data flow and budgets go in the spec. Then wait for your OK. |
 | Fix the one example you pasted | Lay out every shape of the bug as a table, including the near misses where the fix must not fire, and fix the class. |
 | Say "fixed" when it compiles | Say "fixed" only after the symptom is seen gone on the real surface. Otherwise say "unverified". |
 | Swallow errors to make a test pass | Keep the cause. A silent `catch {}` or `except: pass` written this session blocks the turn. |
@@ -185,7 +185,7 @@ These apply in every repo from the first session, with no setup. The end-of-turn
 | --- | --- |
 | `/tej-core:init` | Reads the repo and writes the router `CLAUDE.md`, rules, architecture docs, spec templates and config. Merges with an existing `CLAUDE.md` and shows you the diff first. |
 | `/tej-core:feature` | Reads the docs and code, writes a spec (taxonomy with must-not-fire cases, ASCII diagram, data flow, latency budget, resilience matrix), **stops for your approval**, builds, then loops the evaluator until it passes. |
-| `/tej-core:bugfix` | Evidence first, the full class of the bug, the explanation before any diff, a root-cause fix, the evaluator gate. |
+| `/tej-core:bugfix` | Evidence first, the full class of the bug, four short lines about a real use case before any diff (Today, After the fix, What changes, Why this way), a root-cause fix, the evaluator gate. |
 | `/tej-core:search` | Read-only. The answer first, then the call graph, a latency and storage audit, resilience gaps, and where the docs have drifted from the code. |
 | `/tej-core:pr` | Evaluator plus a duplication review, commit hygiene, and a PR description drafted to the scratchpad. Never pushes. |
 | `/tej-core:release` | A pass or fail scorecard across every repo in scope. Asks before any build, tag, push or deploy. |

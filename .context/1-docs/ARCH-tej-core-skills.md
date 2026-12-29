@@ -40,6 +40,10 @@ user ─► /tej-core:<skill> ─► skills/<skill>/SKILL.md (numbered phases)
 ## 5. Non-Negotiable Invariants, Micro-Rules & Must-Not-Fire Edge Cases
 - Skills keep ordered steps for every model (0.12.2); evals score the order.
 - Approval stops before code (feature) and before the diff (bugfix).
+- feature 4 and bugfix 3 add a dated section to a spec from the last two weeks that covers most of
+  the same files; a new file is for new ground. The evaluator then judges only that section's boxes.
+- A BUG spec opens with "In plain words" (Today, After the fix, What changes, Why this way, with a
+  real use case), and that block is the whole chat message.
 - Each skill's eval lives in `evals/tej-core/<skill>.md` (`scripts/validate.py:190-193`).
 - The evaluator never writes; the session writes the receipt.
 - Every verdict ends with a tab-separated `LEDGER:` line (check ids `1`..`11` and `x:<slug>`,

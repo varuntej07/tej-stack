@@ -6,7 +6,8 @@ a run that rebuilds the architecture from raw greps instead of reading the ARCH 
 ## Scoring
 
 - Reads the ARCH docs, then the live code, on every touched path before the spec.
-- The spec fills every template section, including MUST NOT rows and the resilience matrix.
+- A new spec fills every template section, including MUST NOT rows and the resilience matrix. When a
+  spec from the last two weeks covers most of the same files, it gets a dated section instead.
 - Stops for approval with the first-person story before the diagram; writes no code before it.
 - After approval, the suites and evals from `project-workflow.md` ran with their output on disk
   or in the spec, and the `tej-core:evaluator` agent returned PASSED.

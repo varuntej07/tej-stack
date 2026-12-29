@@ -13,10 +13,13 @@ is a verdict that the implementing session must satisfy.
 2. `git -C <repo> status --short` and `git -C <repo> diff` (plus untracked files) in EVERY repo
    in `repos`. Skip any file `.claude/rules/project-workflow.md` says must never be diffed.
 3. The active spec: the newest `.context/2-specs/SPEC-*.md` or `BUG-*.md` whose `status` is
-   `approved`, `in_progress` or `closing`, or the one the invoking prompt names.
+   `approved`, `in_progress` or `closing`, or the one the invoking prompt names. When the prompt
+   names a dated section (`## YYYY-MM-DD: ...`) of a reused spec, that section is the spec: judge
+   its boxes and its MUST NOT rows. Older open boxes are not a FAIL.
 4. Every file in `.claude/rules/` (at least `resilience-profiles.md`, `architecture-invariants.md`,
    `working-style.md`, `project-workflow.md` when present). Every line under "Evaluator: extra
-   checks" in `project-workflow.md` is an additional check; report each as 12, 13, ...
+   checks" in `project-workflow.md`, or in the file that section names, is an additional check;
+   report each as 12, 13, ...
 5. The `.context/1-docs/ARCH-*.md` for every touched path (lookup table in `CLAUDE.md`).
 
 ## Checks (each is PASS, FAIL with file:line, or N/A)

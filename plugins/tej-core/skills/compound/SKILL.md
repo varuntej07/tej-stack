@@ -7,16 +7,17 @@ description: Self-healing harness update after a tej-core feature or bugfix that
 
 Spec: the one the user names (default: every spec in `.context/2-specs/` with `status: closing`).
 
-Edit only harness files (`.context/`, `.claude/rules/`), never application source.
+Edit only harness files (`.context/`, `.claude/rules/`, and the evaluator checks file if
+`project-workflow.md` names one), never application source.
 
 1. **ARCH docs.** For each spec, update the `.context/1-docs/ARCH-*.md` it lists: block diagram,
    numbered flow, budget table (measured numbers replace "unmeasured"), resilience section and
    invariants. Remove statements the change made false. Keep the five-section structure.
 2. **New failure modes.** Any edge case or failure the work uncovered becomes one rule line in the
    right `.claude/rules/*.md`, and, if a reviewer could catch it in a diff, one line in the
-   evaluator section of `.claude/rules/project-workflow.md`. One line each, no essays. A rule
-   says what must hold or may not ship (a boundary a reviewer or a hook can check), not how to
-   work: "fix the class, not the instance" is a habit a strong model already has, while "a
+   evaluator section of `.claude/rules/project-workflow.md`, or the file that section names. One
+   line each, no essays. A rule says what must hold or may not ship (a boundary a reviewer or a
+   hook can check), not how to work: "fix the class, not the instance" is a habit a strong model already has, while "a
    payment request is never retried without its idempotency key" is a boundary.
 2b. **Prune as you add.** Every always-loaded rule is read on every model call, and a harness that
    only grows starts overriding better decisions (Freehand, arXiv 2612.02442: restoring a

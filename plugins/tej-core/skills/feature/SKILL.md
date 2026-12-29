@@ -25,7 +25,12 @@ in.
 ## Phase 2: Spec
 4. If a `*_PLAN.md` for this work already exists at a repo root, THAT file is the deliverable:
    revise it in place with a Context section, add the template's sections, and point a short
-   `SPEC-<slug>.md` stub (frontmatter plus acceptance boxes) at it. Otherwise copy
+   `SPEC-<slug>.md` stub (frontmatter plus acceptance boxes) at it.
+   **Reuse before you create.** Search `.context/2-specs/` for the files you will touch. If a spec
+   changed in the last two weeks already covers most of them, and no other session is working in
+   it, add a section `## YYYY-MM-DD: <change>` at its end with only what is new: a short story
+   with a real use case, its own table rows and its own acceptance boxes. Set its status to
+   `in_progress` and leave the older sections alone. Otherwise copy
    `.context/2-specs/_TEMPLATE-feature.md` to `.context/2-specs/SPEC-<slug>.md` and fill every
    section: taxonomy with MUST NOT rows, ASCII block diagram, numbered data flow with exact paths,
    latency and storage read/write budget, FastFail or Resilient matrix per call, 2-3 traced
@@ -36,8 +41,8 @@ in.
    tokens and put its link in the spec.
 7. Review the spec for duplicated abstractions and over-engineering; fold findings in.
 8. **STOP.** Present it the tej-core way: the plain first-person story first (the pain, how it
-   works now, what you want to do, why it works), then the spec path, the diagram and the matrix.
-   Wait for the user's explicit approval. No code before it. Set `status: approved` only then.
+   works now, what you want to do, why it works), then the spec path. The diagram and matrix stay
+   in the spec. Wait for the user's explicit approval. No code before it. Set `status: approved` only then.
 
 ## Phase 3: Build (after approval)
 9. Set `status: in_progress`. Implement surgically across the repos the spec names, the server
@@ -50,7 +55,8 @@ in.
     `.context/4-scratchpad/runs/<name>.log` (first line `$ <command>`, last line `exit=<code>`)
     and read only the lines you need; for a long suite set the shell timeout or run it in the
     background instead of polling with `sleep`.
-12. Invoke the `tej-core:evaluator` agent with the spec path and the run logs. While it runs, the
+12. Invoke the `tej-core:evaluator` agent with the spec path and the run logs; for a reused spec,
+    name the dated section and say only its boxes are judged. While it runs, the
     first line of `.context/4-scratchpad/.evaluator-running` holds the minutes you expect it to
     take (default 30, at most 240). Fix every required item and re-run it until it returns
     PASSED. Do not argue with a FAIL; satisfy it or show the user why the rule does not apply.
@@ -58,5 +64,6 @@ in.
     `.context/4-scratchpad/evaluator-ledger.tsv` (no `LEDGER:` line: append
     `<date>\t<spec>\t<verdict>\tunparsed`). On PASSED, write the spec path as the first line of
     `.context/4-scratchpad/.evaluator-passed`; any later edit needs a fresh PASS.
-13. Tick the acceptance boxes that are truly met, update the ARCH docs, set `status: closing`,
-    then run `/tej-core:compound`. Never commit or push without the user's word.
+13. Tick the acceptance boxes that are truly met, update the ARCH docs, set `status: closing` (a
+    reused spec with older boxes still open stays `in_progress`), then run `/tej-core:compound` on
+    it. Never commit or push without the user's word.

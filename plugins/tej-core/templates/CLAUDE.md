@@ -31,10 +31,10 @@ Always-on rules: `.claude/rules/` (`architecture-invariants.md` holds the hard c
 
 ## Working style
 
-- Explanations open as a first-person, out-loud cofounder story (pain, how it works now, the
-  idea, why it works), then every required section below in full.
-- Plans: ASCII block diagrams, data flow, latency and storage read/write budgets, 2-3
-  non-obvious traced edge cases, the FastFail or Resilient matrix.
+- Explanations are a short first-person cofounder story (pain, how it works now, the idea, why it
+  works). Chat says what changed, what is wrong and what the user does next.
+- The spec, not the chat, carries: ASCII block diagrams, data flow, latency and storage read/write
+  budgets, 2-3 non-obvious traced edge cases, the FastFail or Resilient matrix.
 - <Who runs builds and deploys; what needs approval; commit message rules.>
 
 ## tej-core skills

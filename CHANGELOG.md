@@ -2,6 +2,15 @@
 
 All notable changes to Tej Stack. Versions follow semantic versioning; the current version lives in `VERSION`.
 
+## 0.17.0 (2026-12-29)
+
+- `feature` and `bugfix` now add a dated section to a recent spec instead of always writing a new file. It applies when a spec changed in the last two weeks already covers most of the same files and no other session is working in it; anything else still gets its own spec. The evaluator judges only the new section, so older open boxes do not fail it. Why: over a month in two real repos, 245 of 298 sessions that changed code wrote a new spec, and about 1 in 4 of those mostly covered files that a spec from the two weeks before already covered.
+- A bug is now explained in four short lines about a real person using the product: Today, After the fix, What changes, Why this way. The lines open the bug spec, are what you see in chat before you approve, and come back at the end corrected to what was built.
+- Replies are short by default. Diagrams, tables, budgets and file lists go in the spec and the reply gives its path; the old rule told Claude to paste all of it into the chat and never cut it.
+- The evaluator's extra checks can live in their own file. Name the file under "Evaluator: extra checks" in `project-workflow.md`, keep it outside `.claude/rules/`, and only the evaluator loads it. In one repo that cut the always-loaded rules from 144 KB to 108 KB with all 142 checks kept. `compound` adds and prunes checks there.
+- `release` looks up what is live with the read-only commands your repo lists and no longer asks you.
+- Not covered: the reuse rule is an instruction, not a hook, and has not been measured yet. Specs you already have are not merged. A repo set up earlier keeps its own `CLAUDE.md` and spec templates, so change any "every required section in full" line there by hand.
+
 ## 0.16.1 (2026-12-21)
 
 - The Stop gate no longer blocks a session for files it did not write. 0.14.1 recorded only Edit and Write, so when one session changed files with a script through Bash, every other session in that repo was blocked for them: 57 of 198 "edited after the last evaluator PASS" blocks from 2026-12-10 to 2026-12-21, and 11 of 12 on the last day. The gate now judges a file only on a record that this session wrote it: an Edit or Write, or a shell command that changed the file and names it, directly or in the scratch script it ran. Another session's edits, your own edits in an editor and other tools' edits do not block a session (counted `verify skipped not_mine`).

@@ -9,6 +9,15 @@ created: YYYY-MM-DD
 
 # BUG: <one-line symptom as the user saw it>
 
+## In plain words (read this first; the chat message is this block)
+A real person doing a real thing, in simple English. No file names, one or two short sentences a line.
+- **Today:** <what they do, and what goes wrong>
+- **After the fix:** <the same person doing the same thing, and what happens now>
+- **What changes:** <the one change>
+- **Why this way:** <why it fixes the cause, and why not the simpler option>
+
+Below this block, leave out any section that has nothing to say.
+
 ## 0. Evidence (before any theory)
 Where it was observed, with ids and timestamps, from the sources in
 `.claude/rules/project-workflow.md`.
@@ -27,10 +36,8 @@ Sibling check across every repo in scope: does the same root cause live elsewher
 ```
 Mark the broken edge with `X`.
 
-## 3. The story and the root cause
-First person, out loud: what you saw break, how the path works, what went wrong, what you want
-to do. Then file:line, why it fails, and why the obvious one-line fix would only cover the
-reported shape.
+## 3. Root cause
+file:line, why it fails, and why the obvious one-line fix would only cover the reported shape.
 
 ## 4. Fix design
 - No shims, no silent catches, no feature flags, no keyword lists over user text.

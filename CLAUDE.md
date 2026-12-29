@@ -44,10 +44,10 @@ Contributor rules: `AGENTS.md` and `CONTRIBUTING.md`.
 
 ## Working style
 
-- Explanations open as a first-person, out-loud cofounder story (pain, how it works now, the
-  idea, why it works), then every required section in full. Never the em dash.
-- Plans: ASCII block diagrams, data flow, latency and storage read/write budgets, 2-3
-  non-obvious traced edge cases, the FastFail or Resilient matrix.
+- Explanations are a short first-person cofounder story (pain, how it works now, the idea, why it
+  works). Chat says what changed, what is wrong and what the user does next. Never the em dash.
+- The spec, not the chat, carries: ASCII block diagrams, data flow, latency and storage read/write
+  budgets, 2-3 non-obvious traced edge cases, the FastFail or Resilient matrix.
 - The user commits and pushes main; never without their word in the current message. Commands
   handed to the user are PowerShell.
 

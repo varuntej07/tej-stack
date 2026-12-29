@@ -18,8 +18,8 @@ repo in `.context/tej-core.json` `repos`. Flag every uncommitted or unpushed fil
 **b) Pushed but undeployed.** Read the known-issues file and the in-flight audit
 (`.context/2-specs/IN-FLIGHT-AUDIT.md`), newest entries first, and raise open ones before anything
 else. Classify each change since the last deploy by the deploy target it needs, per
-`project-workflow.md`. Ask the user before querying any live system to see what is actually
-serving; never guess what is live.
+`project-workflow.md`. Look up what is actually serving with the read-only commands it lists; never
+guess, and never ask the user what is live.
 
 **c) Tests and evals for modified subsystems.** Map changed paths to subsystems (the `CLAUDE.md`
 lookup table). For each, the existing suite subset and the evals `project-workflow.md` lists.

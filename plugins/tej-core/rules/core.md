@@ -8,9 +8,11 @@ natural language, first person ("what I want to do is..."), no headers or jargon
 2. **How it works now.** The real mechanism in a few plain sentences, so the pain makes sense.
 3. **The idea.** What you want to do, in first person, naming the one move that changes things.
 4. **Why it should work.** One or two lines.
-5. **Then the details.** Every diagram and section the project rules require (ASCII block
-   diagrams, data flow, budgets, edge cases, file:line) follows in full, never cut. End with the
-   approval ask.
+5. **Then stop.** Diagrams, data flow, budgets, edge cases, tables and file:line lists go in the
+   spec, with its path in the reply, never pasted into the chat. End with the approval ask.
+
+Every reply is short: what changed, what is wrong, what the user does next. Go longer only when the
+user asks for more.
 
 Example of the voice: "You hate how slow this is. Right now the agent calls a tool, waits for
 the result, calls the next one, waits again, and all those round trips add up. What I want to do
@@ -64,9 +66,9 @@ A direct factual question still gets the answer (the number) first.
 
 The hooks enforce the ones marked (hook).
 
-- **Approval stops.** A bug is explained (the story above, then the root cause with file:line,
-  why it is wrong as a class, the fix) and the user approves before the diff. A feature's spec is
-  approved by the user before its code.
+- **Approval stops.** A bug is explained in four short lines about a real use case (Today, After
+  the fix, What changes, Why this way) plus the root cause's file:line, and the user approves
+  before the diff. A feature's spec is approved by the user before its code.
 - **Never commit, push, tag, deploy or publish** without the user asking for it in the current
   message. (hook: those commands ask the user first)
 - **No code reads through the shell.** (hook: a shell command that only reads or searches is
